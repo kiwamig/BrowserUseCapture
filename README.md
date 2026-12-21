@@ -32,6 +32,7 @@ https://github.com/user-attachments/assets/f3c9fad8-ec27-47c7-a393-ac89423c8389
   - ステップ進捗ピルの自動退避（上部/下部テロップと重ならない配置）＆半開区間タイムライン制御により、冒頭から末尾まで重なり・途切れゼロで描画。
 - **オプション: 彩り TTS（Irodori-TTS）による一貫した読み上げ音声**:
   - [Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS) をローカルに別途導入して組み合わせることで、各ステップの説明テロップに合わせた日本語ナレーション音声を自動合成＆MP4へミックス可能。
+  - **自然言語での指示に対応**: AI エージェントに対して「**音声合成でナレーションをつけてください**」のように伝えるだけで、自動でナレーション音声付き MP4 を生成できます。
   - **自動話者ロック＋固定シード**により、複数セクションをまたいでも一貫した同一話者の声質を維持します。
 - **あらゆるAIエージェント環境に対応**:
   - **標準 MCP サーバー**（`dist/mcp-server.js`）として Antigravity / Claude Code / Claude Desktop / Cursor / Windsurf 等にそのまま接続可能。
@@ -118,7 +119,10 @@ git clone https://github.com/Aratako/Irodori-TTS.git .local/Irodori-TTS
 cd .local/Irodori-TTS
 uv sync --extra cu128   # NVIDIA CUDA 12.8（CPUのみの場合は --extra cpu）
 ```
-導入後、`--tts`（および任意で `--ref-wav`, `--tts-seed`）を付けるだけでナレーション付きMP4を生成できます。
+導入後は、AI エージェントに自然言語で次のように伝えるだけでナレーション付き MP4 を自動生成できます：
+> 「**音声合成でナレーションをつけてください**」（声質や話し方のイメージもそのまま指定できます）
+
+CLI から直接実行する場合は、`--tts`（および任意で `--ref-wav`, `--tts-seed`）を付けるだけでナレーション付き MP4 を生成できます。
 
 ---
 
