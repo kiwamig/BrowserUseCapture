@@ -43,6 +43,8 @@ export interface SynthesizedNarration {
 const BATCH_PYTHON_SCRIPT = `
 import json, sys
 from pathlib import Path
+if str(Path.cwd()) not in sys.path:
+    sys.path.insert(0, str(Path.cwd()))
 from irodori_tts.inference_runtime import (
     InferenceRuntime,
     RuntimeKey,
@@ -81,8 +83,11 @@ for item in cfg["items"]:
 
 function runUvPython(irodoriDir: string, scriptPath: string, manifestPath: string): Promise<void> {
   return new Promise((resolve, reject) => {
+    const existingPyPath = process.env.PYTHONPATH;
+    const pythonPath = existingPyPath ? `${irodoriDir}${path.delimiter}${existingPyPath}` : irodoriDir;
     const child = spawn('uv', ['run', '--no-sync', 'python', scriptPath, manifestPath], {
       cwd: irodoriDir,
+      env: { ...process.env, PYTHONPATH: pythonPath },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stderr = '';

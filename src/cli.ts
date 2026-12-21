@@ -65,6 +65,9 @@ program
   .option('-t, --theme <theme>', 'Telop theme (modern, youtube, minimal, dark, or JSON path)', 'modern')
   .option('-o, --output <file>', 'Output MP4 file path')
   .option('--crf <number>', 'H.264 CRF quality (lower = higher quality)', '20')
+  .option('--tts', 'Enable optional Irodori-TTS voice narration')
+  .option('--voice-caption <text>', 'Voice caption for Irodori-TTS')
+  .option('--style-caption <text>', 'Style caption for Irodori-TTS')
   .action(async (timelineFile: string, opts) => {
     try {
       console.log(`🎞️ Rendering video with theme "${opts.theme}"...`);
@@ -74,6 +77,13 @@ program
         outputPath: opts.output,
         crf: Number(opts.crf),
         forceOverlay: true,
+        tts: opts.tts
+          ? {
+              enabled: true,
+              voiceCaption: opts.voiceCaption,
+              styleCaption: opts.styleCaption,
+            }
+          : undefined,
       });
       console.log(`✅ Rendered: ${result.outputPath} (${result.durationSec}s)`);
     } catch (err) {

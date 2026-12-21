@@ -1,0 +1,57 @@
+title: "東京スカイツリーの営業時間確認ガイド"
+description: "Googleマップで東京スカイツリーを検索し、公式ホームページから営業時間を確認する手順"
+theme: "modern"
+viewport:
+  width: 1280
+  height: 720
+headless: false
+steps:
+  - action: goto
+    url: "https://www.google.com/maps"
+    telop: "まずGoogleマップを開きます"
+    subtext: "画面左上の検索ボックスから目的のスポットを探します"
+    pauseBeforeMs: 500
+    pauseAfterMs: 3500
+
+  - action: type
+    selector: 'input[name="q"]'
+    text: "東京スカイツリー"
+    telop: "検索欄に「東京スカイツリー」と入力します"
+    subtext: "入力すると検索候補が表示されます"
+    pauseBeforeMs: 500
+    pauseAfterMs: 3500
+
+  - action: press
+    key: "Enter"
+    telop: "Enterキーを押して検索を実行します"
+    subtext: "左側のパネルに東京スカイツリーの詳細情報が表示されます"
+    pauseBeforeMs: 300
+    pauseAfterMs: 4500
+
+  - action: hover
+    selector: 'a[data-item-id="authority"]'
+    telop: "詳細パネルの公式サイトリンクを見つけます"
+    subtext: "地球アイコンの横にある「tokyo-skytree.jp」が公式サイトです"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4500
+
+  - action: goto
+    url: "https://www.tokyo-skytree.jp/"
+    telop: "公式サイトを開きます"
+    subtext: "リンクをクリックすると東京スカイツリーのトップページが表示されます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4000
+
+  - action: click
+    selector: 'a[href="https://www.tokyo-skytree.jp/open-hours/"]'
+    telop: "メニューの「営業時間」をクリックします"
+    subtext: "公式の営業時間案内ページへ移動します"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4500
+
+  - action: scroll
+    deltaY: 450
+    telop: "下にスクロールして営業時間を確認します"
+    subtext: "展望台の通常営業時間や日程別の詳細が確認できます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 5000
