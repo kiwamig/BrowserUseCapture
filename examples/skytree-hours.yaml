@@ -2,8 +2,8 @@ title: "東京スカイツリーの営業時間確認ガイド"
 description: "Googleマップで東京スカイツリーを検索し、公式ホームページから営業時間を確認する手順"
 theme: "modern"
 viewport:
-  width: 1280
-  height: 720
+  width: 1920
+  height: 1080
 headless: false
 steps:
   - action: goto
