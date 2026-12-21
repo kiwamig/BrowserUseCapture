@@ -49,7 +49,7 @@ steps:
     pauseAfterMs: 4200
 
   - action: type
-    selector: 'textarea[placeholder="ChatGPT に聞く"]'
+    selector: '#prompt-textarea, textarea[placeholder*="ChatGPT"], [contenteditable="true"]'
     text: "ChatGPTでできることを3つ、初心者向けに短く教えてください。"
     telop: "メッセージ欄に聞きたいことを入力します"
     subtext: "普段の話し言葉でそのまま質問して大丈夫です"
