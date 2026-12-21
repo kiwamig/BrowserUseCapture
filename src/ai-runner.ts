@@ -182,10 +182,12 @@ export async function runAiCapture(options: AiRunOptions): Promise<{
   const model = options.model ?? defaultModel;
   const maxSteps = options.maxSteps ?? 15;
   const language = options.language ?? 'Japanese';
+  const isJa = language.toLowerCase() === 'ja' || language.toLowerCase().includes('japan') || language.includes('日本');
   const log = options.onLog ?? (() => {});
 
   const recorder = new CaptureRecorder({
     title: options.title ?? options.instruction.slice(0, 48),
+    language,
     theme: options.theme ?? 'modern',
     liveTelop: options.liveTelop ?? false,
     headless: options.headless ?? false,
@@ -201,7 +203,7 @@ export async function runAiCapture(options: AiRunOptions): Promise<{
     await recorder.executeStep({
       action: 'goto',
       url: options.startUrl,
-      telop: `対象ページを開きます`,
+      telop: isJa ? '対象ページを開きます' : 'Open the target web page',
       subtext: options.startUrl,
     });
     history.push(`goto ${options.startUrl}`);

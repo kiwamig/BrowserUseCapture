@@ -34,6 +34,7 @@ export async function runScenario(
     cdpUrl?: string;
     outputDir?: string;
     outputPath?: string;
+    language?: string;
     includeTelop?: boolean;
     tts?: TtsOptions;
     onStep?: (index: number, total: number, telop: string) => void;
@@ -48,6 +49,7 @@ export async function runScenario(
   const recorder = new CaptureRecorder({
     title: scenario.title,
     description: scenario.description,
+    language: overrides?.language ?? scenario.language ?? 'ja',
     viewport: scenario.viewport,
     theme,
     liveTelop,

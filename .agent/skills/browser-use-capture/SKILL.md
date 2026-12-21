@@ -22,8 +22,14 @@ description: Universal Browser Use capture harness for AI agents. Captures Full 
 - **純粋な Browser Use キャプチャのみ** の場合：
   - `telop` を省略し、`finish_and_render` で `includeTelop: false`（または CLI の `--no-telop`）を指定してフルHD MP4を書き出します。
 - **操作説明動画（チュートリアル）として作成する** 場合：
-  - 録画前にユーザーへデザイン項目（ベーステーマ / 表示位置 / フォント / 配色・縁取り / オプションの彩りTTS読み上げ有無・声質）を順番に確認します（おまかせ指定時は省略可）。
-  - 確定したら `save_custom_theme` → `generate_telop_preview` で **16:9 プレビューPNG画像** を生成し、見た目を確認してから録画へ進みます。
+  - 録画前にユーザーへ以下の設定項目を順番に質問（選択肢＋自由入力可）して確認します（おまかせ指定時は省略可）：
+    1. **言語指定（デフォルト：日本語）**: `日本語 (ja)` / `English (en)` / その他（自由入力：例 中国語、韓国語、フランス語 等）。選んだ言語を `start_capture` / `generate_telop_preview` の `language` に渡し、テロップ本文・タイトル・ブラウザロケールをすべてその言語で統一します。
+    2. **ベーステーマ**: `modern` / `youtube` / `minimal` / `dark`
+    3. **テロップ表示位置**: 下部（`bottom`） / 上部（`top`） ※後工程でUI回避の自動調整も有効
+    4. **フォント**: ゴシック標準 / メイリオ / 明朝体 / UDゴシック / 等幅 / カスタム指定
+    5. **配色・縁取り（任意）**
+    6. **オプション：彩り TTS（Irodori-TTS）読み上げ音声の有無・声質**
+  - 確定したら `save_custom_theme` → `generate_telop_preview`（`language` 指定付き）で **16:9 プレビューPNG画像** を生成し、見た目を確認してから録画へ進みます。
 
 ## 2. ブラウザ操作＆録画の実行
 

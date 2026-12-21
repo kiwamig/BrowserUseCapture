@@ -25,6 +25,7 @@ server.tool(
   {
     title: z.string().describe('Title of the tutorial video (also shown in the corner pill)'),
     description: z.string().optional().describe('Optional short description'),
+    language: z.string().optional().default('ja').describe('Language for browser locale & captions (default: ja; supports en, English, or any custom language)'),
     theme: z.string().optional().default('modern').describe('Telop theme: modern, youtube, minimal, dark, or path to JSON'),
     width: z.number().int().positive().optional().default(1920).describe('Viewport width in pixels (default: 1920 Full HD)'),
     height: z.number().int().positive().optional().default(1080).describe('Viewport height in pixels (default: 1080 Full HD)'),
@@ -40,6 +41,7 @@ server.tool(
     activeRecorder = new CaptureRecorder({
       title: args.title,
       description: args.description,
+      language: args.language,
       viewport: { width: args.width, height: args.height },
       theme: args.theme,
       liveTelop: args.liveTelop,
@@ -274,6 +276,7 @@ server.tool(
   'Generate a 16:9 PNG preview image of a telop design (built-in or custom) so the user can visually confirm before recording.',
   {
     theme: z.string().optional().default('modern').describe('Theme name or path to custom JSON'),
+    language: z.string().optional().default('ja').describe('Preview caption language (default: ja; e.g. en, English, or any language)'),
     outputPath: z.string().optional().default('./output/telop_preview.png'),
     title: z.string().optional().default('ブラウザ操作ガイド'),
     telop: z.string().optional().default('対象のボタンをクリックして設定を保存します'),

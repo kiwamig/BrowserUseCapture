@@ -576,6 +576,21 @@ function buildStudioHtml(): string {
         </label>
       </div>
 
+      <div class="row" style="margin-bottom:12px;">
+        <label class="field">
+          言語指定（テロップ・ブラウザロケール）
+          <select id="aiLangPreset">
+            <option value="Japanese">日本語 (デフォルト)</option>
+            <option value="English">English</option>
+            <option value="custom">その他（自由入力）</option>
+          </select>
+        </label>
+        <label class="field">
+          自由入力言語（その他選択時・任意の言語名）
+          <input type="text" id="aiLangCustom" value="Japanese" placeholder="例: English, 中文, 한국어, Français" />
+        </label>
+      </div>
+
       <label class="field" style="margin-bottom:12px;">
         実行したいブラウザ操作の指示（自然言語）
         <textarea id="aiInstruction" placeholder="例: ページ内のドキュメントリンクをクリックして、検索欄にキーワードを入力し、結果が表示されるまでの手順を丁寧に説明して"></textarea>
@@ -889,6 +904,14 @@ function buildStudioHtml(): string {
     $('ttsStatus').textContent = \`🔒 固定話者として設定しました: \${window.__lastTtsSamplePath}\`;
   });
 
+  $('aiLangPreset').addEventListener('change', (e) => {
+    if (e.target.value !== 'custom') {
+      $('aiLangCustom').value = e.target.value;
+    } else {
+      $('aiLangCustom').focus();
+    }
+  });
+
   $('btnStartAi').addEventListener('click', async () => {
     const url = $('aiUrl').value.trim();
     const instruction = $('aiInstruction').value.trim();
@@ -913,6 +936,7 @@ function buildStudioHtml(): string {
           baseUrl: $('aiBaseUrl').value.trim() || undefined,
           startUrl: url,
           instruction,
+          language: $('aiLangCustom').value.trim() || 'Japanese',
           theme: $('aiTheme').value,
           cdpUrl: $('aiCdpUrl').value.trim() || undefined,
           headless: $('aiHeadless').checked,
@@ -1067,6 +1091,7 @@ export function startStudioServer(options: StudioServerOptions = {}): Promise<{ 
           baseUrl?: string;
           startUrl: string;
           instruction: string;
+          language?: string;
           theme?: string;
           cdpUrl?: string;
           headless?: boolean;

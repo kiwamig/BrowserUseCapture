@@ -95,6 +95,8 @@ export interface ViewportSize {
 export interface Scenario {
   title: string;
   description?: string;
+  /** Output & browser language (default: "ja", e.g. "ja", "en", "English", "한국어", etc.) */
+  language?: string;
   viewport?: ViewportSize;
   theme?: string;
   /** Show live telop overlay inside the browser while recording (default: false; telops are composited via FFmpeg) */
@@ -129,6 +131,7 @@ export interface TimelineData {
   version: '1.0';
   title: string;
   description?: string;
+  language?: string;
   viewport: ViewportSize;
   theme: string;
   liveTelop: boolean;
@@ -157,6 +160,8 @@ export interface TtsOptions {
   styleCaption?: string;
   /** Optional reference WAV path for voice cloning */
   refWav?: string;
+  /** Target narration language (default: "ja") */
+  language?: string;
   /** Random seed for reproducible voice generation (default: 42) */
   seed?: number;
   /** Lock speaker identity across all steps by reusing the first generated anchor audio as ref_wav (default: true) */

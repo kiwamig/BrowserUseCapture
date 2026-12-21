@@ -19,6 +19,7 @@ program
   .command('run <scenarioFile>')
   .description('Run a YAML/JSON scenario and generate a tutorial MP4 video with telops')
   .option('-t, --theme <theme>', 'Telop theme (modern, youtube, minimal, dark, or JSON path)')
+  .option('-l, --lang <language>', 'Language for browser locale & captions (default: ja; supports en, English, or any custom language)')
   .option('-o, --output <file>', 'Output MP4 file path')
   .option('--output-dir <dir>', 'Output directory for session files')
   .option('--live-telop', 'Show live telop overlay inside the browser during recording')
@@ -41,6 +42,7 @@ program
         cdpUrl: opts.cdp,
         outputDir: opts.outputDir,
         outputPath: opts.output,
+        language: opts.lang,
         includeTelop: opts.telop !== false,
         tts: opts.tts
           ? {
@@ -107,6 +109,7 @@ program
   .option('-m, --model <model>', 'Model name (e.g. gemini-2.5-flash, gpt-4o-mini, qwen2.5:7b)')
   .option('--base-url <url>', 'Custom OpenAI-compatible API base URL')
   .option('-t, --theme <theme>', 'Telop theme', 'modern')
+  .option('-l, --lang <language>', 'Language for captions & browser locale (default: Japanese; supports English or any custom language)', 'Japanese')
   .option('--title <title>', 'Video title')
   .option('--max-steps <number>', 'Maximum AI steps', '15')
   .option('--live-telop', 'Show live telop overlay inside the browser')
@@ -123,6 +126,7 @@ program
         model: opts.model,
         baseUrl: opts.baseUrl,
         theme: opts.theme,
+        language: opts.lang,
         liveTelop: opts.liveTelop,
         headless: opts.headless,
         cdpUrl: opts.cdp,
@@ -183,6 +187,7 @@ program
   .command('preview')
   .description('Generate a 16:9 PNG preview image of a telop theme')
   .option('-t, --theme <theme>', 'Telop theme (modern, youtube, minimal, dark, or JSON path)', 'modern')
+  .option('-l, --lang <language>', 'Preview language (default: ja; e.g. en, English, or any custom language)', 'ja')
   .option('-o, --output <file>', 'Output PNG path', './output/telop_preview.png')
   .option('--title <text>', 'Sample video title', 'ブラウザ操作ガイド')
   .option('--telop <text>', 'Sample main telop text', '対象のボタンをクリックして設定を保存します')
@@ -191,6 +196,7 @@ program
     try {
       const outPath = await renderTelopPreviewImage({
         theme: opts.theme,
+        language: opts.lang,
         outputPath: opts.output,
         title: opts.title,
         telop: opts.telop,

@@ -278,6 +278,7 @@ function buildTelopCardHtml(
 export interface PreviewImageOptions {
   theme?: string | TelopTheme;
   outputPath: string;
+  language?: string;
   title?: string;
   badge?: string;
   telop?: string;
@@ -287,7 +288,7 @@ export interface PreviewImageOptions {
 
 /**
  * Generates a standalone 16:9 PNG preview image showing how the telop design looks
- * over a generic web application screen. Useful for Antigravity design confirmation & Studio export.
+ * over a generic web application screen. Useful for design confirmation & Studio export.
  */
 export async function renderTelopPreviewImage(options: PreviewImageOptions): Promise<string> {
   const theme =
@@ -298,11 +299,22 @@ export async function renderTelopPreviewImage(options: PreviewImageOptions): Pro
   const outputPath = path.resolve(options.outputPath);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
+  const lang = (options.language ?? 'ja').trim().toLowerCase();
+  const isJa = !lang || lang === 'ja' || lang.includes('japan') || lang.includes('日本');
+
   const sampleEntry: TimelineEntry = {
     index: 2,
     badge: options.badge ?? 'STEP 2',
-    telop: options.telop ?? '対象のボタンをクリックして設定を保存します',
-    subtext: options.subtext ?? 'このように操作説明のテロップが画面上に表示されます',
+    telop:
+      options.telop ??
+      (isJa
+        ? '対象のボタンをクリックして設定を保存します'
+        : 'Click the target button to save your workspace settings'),
+    subtext:
+      options.subtext ??
+      (isJa
+        ? 'このように操作説明のテロップが画面上に表示されます'
+        : 'Explanation captions appear cleanly synced with each browser action'),
     action: 'click',
     startSec: 0,
     endSec: 3,
@@ -311,7 +323,7 @@ export async function renderTelopPreviewImage(options: PreviewImageOptions): Pro
   const html = buildTelopCardHtml(
     sampleEntry,
     4,
-    options.title ?? 'ブラウザ操作ガイド',
+    options.title ?? (isJa ? 'ブラウザ操作ガイド' : 'Browser Walkthrough Guide'),
     theme,
     true,
   );

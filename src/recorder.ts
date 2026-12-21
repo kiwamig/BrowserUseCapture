@@ -19,6 +19,7 @@ import type {
 export interface RecorderOptions {
   title: string;
   description?: string;
+  language?: string;
   viewport?: ViewportSize;
   theme?: string;
   liveTelop?: boolean;
@@ -26,6 +27,20 @@ export interface RecorderOptions {
   headless?: boolean;
   autoRejectCookies?: boolean;
   outputDir?: string;
+}
+
+function resolveBrowserLocale(language?: string): string {
+  const raw = (language ?? 'ja').trim();
+  const lower = raw.toLowerCase();
+  if (!lower || lower === 'ja' || lower.includes('japan') || raw.includes('日本')) return 'ja-JP';
+  if (lower === 'en' || lower.includes('english') || raw.includes('英語')) return 'en-US';
+  if (lower.startsWith('zh') || lower.includes('chinese') || raw.includes('中国')) return 'zh-CN';
+  if (lower.startsWith('ko') || lower.includes('korean') || raw.includes('韓国')) return 'ko-KR';
+  if (lower.startsWith('fr') || lower.includes('french')) return 'fr-FR';
+  if (lower.startsWith('de') || lower.includes('german')) return 'de-DE';
+  if (lower.startsWith('es') || lower.includes('spanish')) return 'es-ES';
+  if (/^[a-z]{2,3}(-[A-Z]{2})?$/.test(raw)) return raw;
+  return 'en-US';
 }
 
 export class CaptureRecorder {
@@ -36,6 +51,7 @@ export class CaptureRecorder {
 
   private readonly title: string;
   private readonly description?: string;
+  private readonly language: string;
   private readonly viewport: ViewportSize;
   private readonly theme: TelopTheme;
   private readonly liveTelop: boolean;
@@ -52,6 +68,7 @@ export class CaptureRecorder {
   constructor(options: RecorderOptions) {
     this.title = options.title;
     this.description = options.description;
+    this.language = options.language ?? 'ja';
     this.viewport = options.viewport ?? { width: 1920, height: 1080 };
     this.theme = resolveTheme(options.theme);
     this.liveTelop = options.liveTelop ?? false;
@@ -88,7 +105,7 @@ export class CaptureRecorder {
       });
       this.context = await this.browser.newContext({
         viewport: this.viewport,
-        locale: 'ja-JP',
+        locale: resolveBrowserLocale(this.language),
         extraHTTPHeaders: this.autoRejectCookies
           ? { DNT: '1', 'Sec-GPC': '1' }
           : undefined,
@@ -447,6 +464,7 @@ export class CaptureRecorder {
       version: '1.0',
       title: this.title,
       description: this.description,
+      language: this.language,
       viewport: this.viewport,
       theme: this.theme.name,
       liveTelop: this.liveTelop,
