@@ -65,7 +65,23 @@ npx playwright install chromium
 npm run build
 ```
 
-### 1. シナリオ実行（説明動画モード / 純粋キャプチャモード）
+### 1. 一番簡単・標準的な使い方（AIエージェントにそのまま頼むだけ）
+
+本ツールの**標準的な使い方**はとてもシンプルです。MCP の設定やシナリオ YAML の手書きをしなくても、**リポジトリをクローンして AI エージェントで開くだけ**で、すぐに動画を作成できます。
+
+1. 上記の「インストール」を実行して `BrowserUseCapture` を手元に用意する（初回のみ）
+2. クローンした `BrowserUseCapture` フォルダを、お使いの AI エージェント（Antigravity / Claude Code / Cursor / Windsurf 等）でワークスペースとして開く
+3. チャット欄で、普段どおり日本語で話しかけるだけ！
+   - **説明動画を作りたいとき**:
+     > 「ChatGPT の始め方の説明動画を作ってください」
+   - **具体的な Web UI 操作を録画して解説動画にしたいとき**:
+     > 「Googleマップで東京スカイツリーを検索して、公式サイトの営業時間を確認する Web UI 操作をして動画を録画し、説明動画を作ってください」
+   - **テロップ無しで操作の様子だけ録画したいとき**:
+     > 「〇〇の Web UI を操作して、手順の動画を録画してください（テロップなし）」
+
+これだけで、AI エージェントが同梱スキル（`.agent/skills/browser-use-capture/SKILL.md`）を自動で読み込み、テロップデザインの確認からブラウザ自動操作、フルHD MP4 動画の書き出しまでを一気通貫で行ってくれます。
+
+### 2. シナリオ実行（説明動画モード / 純粋キャプチャモード）
 ```bash
 # 説明テロップ付きフルHD MP4を生成
 node dist/cli.js run examples/demo-scenario.yaml --theme modern
@@ -74,14 +90,14 @@ node dist/cli.js run examples/demo-scenario.yaml --theme modern
 node dist/cli.js run examples/demo-scenario.yaml --no-telop
 ```
 
-### 2. BrowserUseCapture Studio（デザインプレビュー & AI操作UI）
+### 3. BrowserUseCapture Studio（デザインプレビュー & AI操作UI）
 ```bash
 npm run studio
 ```
 - `http://127.0.0.1:4173/#design`: フォント指定・配色調整・16:9 プレビューPNG生成・彩りTTS試聴＆固定話者ロック
 - `http://127.0.0.1:4173/#runner`: Gemini API / OpenAI API / Ollama（ローカルLLM）連携で任意のURLを自動操作＆動画化
 
-### 3. あらゆる MCP 対応 AI エージェントへの接続
+### 4. あらゆる MCP 対応 AI エージェントへの接続
 `mcp_config.example.json` を参考に、お使いのAIエージェント（Antigravity / Claude Desktop / Claude Code / Cursor / Windsurf 等）の MCP 設定へ追加してください：
 
 ```json
@@ -96,7 +112,7 @@ npm run studio
 ```
 また、`.agent/skills/browser-use-capture/SKILL.md` に Agent Skill 形式のガイドを同梱しています。
 
-### 4. オプション: 彩り TTS（Irodori-TTS）との組み合わせ
+### 5. オプション: 彩り TTS（Irodori-TTS）との組み合わせ
 ```bash
 git clone https://github.com/Aratako/Irodori-TTS.git .local/Irodori-TTS
 cd .local/Irodori-TTS
