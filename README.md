@@ -6,6 +6,16 @@ AIエージェント（Antigravity / Claude Code / Claude Desktop / Cursor / Win
 
 ---
 
+## 🎬 生成サンプル（例：ChatGPT の始め方 解説動画）
+
+`BrowserUseCapture` を使って、実際のブラウザ操作の自動キャプチャから説明テロップ・ハイライト・ナレーション音声合成までを一気通貫で生成したサンプルです（約55秒 / フルHD 1920×1080）：
+
+[![ChatGPTの始め方 解説動画プレビュー](./assets/chatgpt_getting_started_preview.gif)](./assets/chatgpt_getting_started_v3.mp4)
+
+- **▶ フルHD・音声付き動画本編**: [assets/chatgpt_getting_started_v3.mp4](./assets/chatgpt_getting_started_v3.mp4)（画像クリック、またはリンク先から再生・ダウンロードできます）
+
+---
+
 ## 主な特徴
 
 - **汎用 Browser Use キャプチャ（基本モード）**:
