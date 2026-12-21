@@ -2,9 +2,18 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright';
+import { planSafeLayout } from './layout-planner.js';
 import { resolveTheme } from './themes.js';
 import { synthesizeStepNarrations, type SynthesizedNarration } from './tts.js';
-import type { RenderOptions, TelopTheme, TimelineData, TimelineEntry, ViewportSize } from './types.js';
+import type {
+  RenderOptions,
+  SafeLayoutPlan,
+  TelopTheme,
+  TimelineData,
+  TimelineEntry,
+  TitleCorner,
+  ViewportSize,
+} from './types.js';
 
 /**
  * Resolves an external FFmpeg CLI binary installed on the user's machine.
@@ -52,19 +61,38 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+function buildTitleCornerCss(corner: TitleCorner, withMockBackground: boolean): string {
+  const topOffset = withMockBackground ? 60 : 24;
+  switch (corner) {
+    case 'top-left':
+      return `top: ${topOffset}px; left: 28px;`;
+    case 'bottom-right':
+      return `bottom: 24px; right: 28px;`;
+    case 'bottom-left':
+      return `bottom: 24px; left: 28px;`;
+    case 'top-right':
+    default:
+      return `top: ${topOffset}px; right: 28px;`;
+  }
+}
+
 function buildTelopCardHtml(
   entry: TimelineEntry,
   totalSteps: number,
   videoTitle: string,
   theme: TelopTheme,
   withMockBackground = false,
+  layout?: Pick<SafeLayoutPlan, 'telopPosition' | 'titleCorner'>,
 ): string {
+  const effectivePos = layout?.telopPosition ?? theme.position;
+  const effectiveCorner: TitleCorner =
+    layout?.titleCorner ?? (effectivePos === 'top' ? 'bottom-right' : 'top-right');
   const strokeCss = theme.textStroke
     ? `-webkit-text-stroke: ${theme.textStroke}; paint-order: stroke fill;`
     : '';
-  const alignItems = theme.position === 'top' ? 'flex-start' : 'flex-end';
+  const alignItems = effectivePos === 'top' ? 'flex-start' : 'flex-end';
   const paddingEdge =
-    theme.position === 'top'
+    effectivePos === 'top'
       ? `padding-top: ${theme.marginEdgePx}px;`
       : `padding-bottom: ${theme.marginEdgePx}px;`;
 
@@ -96,10 +124,7 @@ function buildTelopCardHtml(
     </div>`
     : '';
 
-  const titlePillPositionCss =
-    theme.position === 'top'
-      ? `bottom: 24px; right: 28px;`
-      : `top: ${withMockBackground ? '60px' : '24px'}; right: 28px;`;
+  const titlePillPositionCss = buildTitleCornerCss(effectiveCorner, withMockBackground);
 
   return `<!DOCTYPE html>
 <html lang="ja">
@@ -308,6 +333,7 @@ async function generateTelopOverlays(
   timeline: TimelineData,
   theme: TelopTheme,
   tempDir: string,
+  layout: SafeLayoutPlan,
 ): Promise<Array<{ pngPath: string; startSec: number; endSec: number }>> {
   const overlays: Array<{ pngPath: string; startSec: number; endSec: number }> = [];
   if (timeline.entries.length === 0) return overlays;
@@ -322,7 +348,7 @@ async function generateTelopOverlays(
 
     for (const entry of timeline.entries) {
       if (!entry.telop?.trim()) continue;
-      const html = buildTelopCardHtml(entry, timeline.entries.length, timeline.title, theme, false);
+      const html = buildTelopCardHtml(entry, timeline.entries.length, timeline.title, theme, false, layout);
       await page.setContent(html, { waitUntil: 'load' });
       const pngPath = path.join(tempDir, `telop_${String(entry.index).padStart(3, '0')}.png`);
       await page.screenshot({
@@ -373,7 +399,13 @@ function findRawVideo(sessionDir: string): string {
 
 export async function renderVideo(
   options: RenderOptions,
-): Promise<{ outputPath: string; durationSec: number; themeUsed: string; hasAudio: boolean }> {
+): Promise<{
+  outputPath: string;
+  durationSec: number;
+  themeUsed: string;
+  hasAudio: boolean;
+  layoutUsed: SafeLayoutPlan;
+}> {
   const timelinePath = path.resolve(options.timelinePath);
   if (!fs.existsSync(timelinePath)) {
     throw new Error(`Timeline file not found: ${timelinePath}`);
@@ -395,6 +427,7 @@ export async function renderVideo(
 
   const includeTelop = options.includeTelop ?? true;
   const skipTelopOverlay = !includeTelop || (timeline.liveTelop && !options.forceOverlay);
+  const layoutUsed = planSafeLayout(timeline, theme, options.autoAvoidUi ?? true);
   const tempDir = path.join(sessionDir, `.render_tmp_${Date.now()}`);
   fs.mkdirSync(tempDir, { recursive: true });
 
@@ -402,7 +435,7 @@ export async function renderVideo(
     const overlays =
       skipTelopOverlay || timeline.entries.length === 0
         ? []
-        : await generateTelopOverlays(timeline, theme, tempDir);
+        : await generateTelopOverlays(timeline, theme, tempDir, layoutUsed);
 
     let narrations: SynthesizedNarration[] = [];
     if (options.tts?.enabled && timeline.entries.length > 0) {
@@ -428,7 +461,13 @@ export async function renderVideo(
         '+faststart',
         outputPath,
       ]);
-      return { outputPath, durationSec: timeline.durationSec, themeUsed: theme.name, hasAudio: false };
+      return {
+        outputPath,
+        durationSec: timeline.durationSec,
+        themeUsed: theme.name,
+        hasAudio: false,
+        layoutUsed,
+      };
     }
 
     const args: string[] = ['-y', '-i', rawVideoPath];
@@ -518,6 +557,7 @@ export async function renderVideo(
       durationSec: timeline.durationSec,
       themeUsed: theme.name,
       hasAudio: narrations.length > 0,
+      layoutUsed,
     };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });

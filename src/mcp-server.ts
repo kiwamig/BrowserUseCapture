@@ -179,6 +179,7 @@ server.tool(
               rawVideoPath: recording.rawVideoPath,
               durationSec: rendered.durationSec,
               themeUsed: rendered.themeUsed,
+              layoutUsed: rendered.layoutUsed,
               stepsCount: recording.timeline.entries.length,
             },
             null,

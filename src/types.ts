@@ -1,5 +1,23 @@
 export type TelopPosition = 'bottom' | 'top';
 
+export type TitleCorner = 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left';
+
+export interface OccupiedRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  /** Higher weight means stronger avoidance (e.g. target interactive element = 5, header/button = 2, text = 1) */
+  weight?: number;
+}
+
+export interface SafeLayoutPlan {
+  telopPosition: TelopPosition;
+  titleCorner: TitleCorner;
+  telopOverlapScore: number;
+  titleOverlapScore: number;
+}
+
 export type BuiltinThemeName = 'modern' | 'youtube' | 'minimal' | 'dark';
 
 export interface TelopTheme {
@@ -103,6 +121,8 @@ export interface TimelineEntry {
   startSec: number;
   endSec: number;
   clickPoint?: { x: number; y: number };
+  /** Captured bounding boxes of visible page UI elements for post-capture safe overlay placement */
+  occupiedRects?: OccupiedRect[];
 }
 
 export interface TimelineData {
@@ -156,6 +176,8 @@ export interface RenderOptions {
   forceOverlay?: boolean;
   /** Composite explanation telop overlays onto the output MP4 (default: true; set false for raw Browser Use capture) */
   includeTelop?: boolean;
+  /** Automatically analyze all recorded steps to place title & telop UI in a fixed non-overlapping safe zone (default: true) */
+  autoAvoidUi?: boolean;
   /** Video CRF quality (lower = higher quality, default: 20) */
   crf?: number;
   /** FPS for output video (default: 30) */

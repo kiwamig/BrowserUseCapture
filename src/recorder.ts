@@ -6,6 +6,7 @@ import { clearHighlight, ensureOverlayInjected, moveCursorAndHighlight, showLive
 import { resolveTheme } from './themes.js';
 import type {
   InteractiveElementInfo,
+  OccupiedRect,
   PageSnapshot,
   RecordingSessionResult,
   ScenarioStep,
@@ -124,6 +125,7 @@ export class CaptureRecorder {
 
     const startSec = this.nowSec();
     let clickPoint: { x: number; y: number } | undefined;
+    let targetBox: { x: number; y: number; width: number; height: number } | undefined;
 
     await ensureOverlayInjected(page, this.theme.highlightColor);
     if (this.liveTelop && step.telop) {
@@ -154,6 +156,7 @@ export class CaptureRecorder {
         await locator.waitFor({ state: 'visible', timeout: 15000 });
         await locator.scrollIntoViewIfNeeded();
         const box = await locator.boundingBox();
+        if (box) targetBox = box;
         if (box && shouldHighlight) {
           clickPoint = await moveCursorAndHighlight(page, box, {
             clickEffect: true,
@@ -176,6 +179,7 @@ export class CaptureRecorder {
         await locator.waitFor({ state: 'visible', timeout: 15000 });
         await locator.scrollIntoViewIfNeeded();
         const box = await locator.boundingBox();
+        if (box) targetBox = box;
         if (box && shouldHighlight) {
           clickPoint = await moveCursorAndHighlight(page, box, {
             clickEffect: true,
@@ -207,6 +211,7 @@ export class CaptureRecorder {
         await locator.waitFor({ state: 'visible', timeout: 15000 });
         await locator.scrollIntoViewIfNeeded();
         const box = await locator.boundingBox();
+        if (box) targetBox = box;
         if (box && shouldHighlight) {
           clickPoint = await moveCursorAndHighlight(page, box, {
             clickEffect: false,
@@ -239,6 +244,8 @@ export class CaptureRecorder {
       }
     }
 
+    const occupiedRects = await this.collectOccupiedUiRects(page, targetBox);
+
     if (pauseAfter > 0) {
       await page.waitForTimeout(pauseAfter);
     }
@@ -255,9 +262,70 @@ export class CaptureRecorder {
       startSec,
       endSec: Math.max(endSec, startSec + 0.5),
       clickPoint,
+      occupiedRects,
     };
     this.entries.push(entry);
     return entry;
+  }
+
+  private async collectOccupiedUiRects(
+    page: Page,
+    targetBox?: { x: number; y: number; width: number; height: number },
+  ): Promise<OccupiedRect[]> {
+    const rects: OccupiedRect[] = [];
+    if (targetBox) {
+      rects.push({
+        x: Math.round(targetBox.x),
+        y: Math.round(targetBox.y),
+        width: Math.round(targetBox.width),
+        height: Math.round(targetBox.height),
+        weight: 5,
+      });
+    }
+
+    const domRects = await page
+      .evaluate((): OccupiedRect[] => {
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const nodes = Array.from(
+          document.querySelectorAll(
+            'header, nav, footer, h1, h2, button, a, input, textarea, select, [role="button"], [role="navigation"], [role="dialog"]',
+          ),
+        );
+        const found: OccupiedRect[] = [];
+        for (const el of nodes) {
+          if (el.closest('#__abc_overlay_root__')) continue;
+          const r = el.getBoundingClientRect();
+          if (r.width < 12 || r.height < 12) continue;
+          if (r.right <= 0 || r.bottom <= 0 || r.left >= vw || r.top >= vh) continue;
+          // Skip full-page wrappers that would cover the whole screen
+          if (r.width > vw * 0.92 && r.height > vh * 0.6) continue;
+
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden' || Number(style.opacity) === 0) {
+            continue;
+          }
+
+          const tag = el.tagName.toLowerCase();
+          const weight =
+            tag === 'header' || tag === 'nav' || tag === 'footer' || tag === 'button' || tag === 'input'
+              ? 2
+              : 1;
+
+          found.push({
+            x: Math.max(0, Math.round(r.x)),
+            y: Math.max(0, Math.round(r.y)),
+            width: Math.round(Math.min(vw - Math.max(0, r.x), r.width)),
+            height: Math.round(Math.min(vh - Math.max(0, r.y), r.height)),
+            weight,
+          });
+          if (found.length >= 45) break;
+        }
+        return found;
+      })
+      .catch(() => [] as OccupiedRect[]);
+
+    return [...rects, ...domRects];
   }
 
   private resolveLocator(page: Page, step: ScenarioStep) {
