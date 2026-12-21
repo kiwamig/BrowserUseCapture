@@ -85,6 +85,8 @@ export interface Scenario {
   cdpUrl?: string;
   /** Run browser headlessly (default: false so user can watch) */
   headless?: boolean;
+  /** Automatically reject cookie consent banners on page load (default: true) */
+  autoRejectCookies?: boolean;
   /** Output directory (default: "./output") */
   outputDir?: string;
   /** Output MP4 filename without directory (optional) */

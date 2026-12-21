@@ -688,8 +688,10 @@ function buildStudioHtml(): string {
 
     const strokeCss = t.textStroke ? \`-webkit-text-stroke: \${t.textStroke}; paint-order: stroke fill;\` : '';
 
+    const pillPosCss = t.position === 'top' ? 'bottom:18px; top:auto; right:18px;' : 'top:46px; bottom:auto; right:18px;';
+
     overlay.innerHTML = \`
-      <div class="preview-title-pill" style="background:\${t.backgroundColor}; border:\${t.border}; color:\${t.subtextColor}; font-family:\${t.fontFamily};">
+      <div class="preview-title-pill" style="\${pillPosCss} background:\${t.backgroundColor}; border:\${t.border}; color:\${t.subtextColor}; font-family:\${t.fontFamily};">
         <span style="width:8px; height:8px; border-radius:50%; background:\${t.badgeBgColor};"></span>
         <span>ブラウザ操作ガイド</span>
         <span style="opacity:0.75;">2 / 4</span>

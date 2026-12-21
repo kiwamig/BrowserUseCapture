@@ -7,3 +7,4 @@ export * from './scenario.js';
 export * from './ai-runner.js';
 export * from './studio-server.js';
 export * from './tts.js';
+export * from './cookie-reject.js';

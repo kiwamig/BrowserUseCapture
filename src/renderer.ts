@@ -70,6 +70,11 @@ function buildTelopCardHtml(
     </div>`
     : '';
 
+  const titlePillPositionCss =
+    theme.position === 'top'
+      ? `bottom: 24px; right: 28px;`
+      : `top: ${withMockBackground ? '60px' : '24px'}; right: 28px;`;
+
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -126,19 +131,19 @@ function buildTelopCardHtml(
   }
   .title-pill {
     position: absolute;
-    top: ${withMockBackground ? '60px' : '20px'};
-    right: 24px;
+    ${titlePillPositionCss}
     background: ${theme.backgroundColor};
     border: ${theme.border};
     color: ${theme.subtextColor};
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 600;
-    padding: 7px 14px;
+    padding: 8px 16px;
     border-radius: 999px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
     display: flex;
     align-items: center;
     gap: 10px;
+    z-index: 3;
   }
   .title-dot {
     width: 8px;
@@ -410,15 +415,25 @@ export async function renderVideo(
 
     const filterLines: string[] = [];
 
-    // Video overlay chain
+    // Video overlay chain (normalized so step 1 starts at t=0 and adjacent steps never overlap)
     let videoMap = '0:v';
     if (overlays.length > 0) {
+      const normalized = overlays.map((ov, idx) => {
+        const startSec = idx === 0 ? 0 : Math.max(0, ov.startSec);
+        const nextStart = idx < overlays.length - 1 ? Math.max(startSec + 0.05, overlays[idx + 1].startSec) : null;
+        return { ...ov, startSec, endSec: nextStart };
+      });
+
       let currentLabel = '[0:v]';
-      overlays.forEach((ov, idx) => {
+      normalized.forEach((ov, idx) => {
         const inputIdx = idx + 1;
-        const nextLabel = idx === overlays.length - 1 ? '[vout]' : `[v${idx}]`;
+        const nextLabel = idx === normalized.length - 1 ? '[vout]' : `[v${idx}]`;
+        const enableExpr =
+          ov.endSec === null
+            ? `gte(t,${ov.startSec.toFixed(3)})`
+            : `gte(t,${ov.startSec.toFixed(3)})*lt(t,${ov.endSec.toFixed(3)})`;
         filterLines.push(
-          `${currentLabel}[${inputIdx}:v]overlay=0:0:enable='between(t,${ov.startSec.toFixed(3)},${ov.endSec.toFixed(3)})'${nextLabel}`,
+          `${currentLabel}[${inputIdx}:v]overlay=0:0:enable='${enableExpr}'${nextLabel}`,
         );
         currentLabel = nextLabel;
       });

@@ -52,6 +52,7 @@ export async function runScenario(
     liveTelop,
     cdpUrl,
     headless,
+    autoRejectCookies: scenario.autoRejectCookies ?? true,
     outputDir,
   });
 

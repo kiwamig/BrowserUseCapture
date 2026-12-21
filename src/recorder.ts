@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright';
+import { rejectAllCookies } from './cookie-reject.js';
 import { clearHighlight, ensureOverlayInjected, moveCursorAndHighlight, showLiveTelop } from './overlay.js';
 import { resolveTheme } from './themes.js';
 import type {
@@ -22,6 +23,7 @@ export interface RecorderOptions {
   liveTelop?: boolean;
   cdpUrl?: string;
   headless?: boolean;
+  autoRejectCookies?: boolean;
   outputDir?: string;
 }
 
@@ -38,6 +40,7 @@ export class CaptureRecorder {
   private readonly liveTelop: boolean;
   private readonly cdpUrl?: string;
   private readonly headless: boolean;
+  private readonly autoRejectCookies: boolean;
   private readonly outputDir: string;
 
   private sessionDir = '';
@@ -53,6 +56,7 @@ export class CaptureRecorder {
     this.liveTelop = options.liveTelop ?? false;
     this.cdpUrl = options.cdpUrl;
     this.headless = options.headless ?? false;
+    this.autoRejectCookies = options.autoRejectCookies ?? true;
     this.outputDir = path.resolve(options.outputDir ?? './output');
   }
 
@@ -84,6 +88,9 @@ export class CaptureRecorder {
       this.context = await this.browser.newContext({
         viewport: this.viewport,
         locale: 'ja-JP',
+        extraHTTPHeaders: this.autoRejectCookies
+          ? { DNT: '1', 'Sec-GPC': '1' }
+          : undefined,
         recordVideo: {
           dir: this.sessionDir,
           size: this.viewport,
@@ -132,6 +139,9 @@ export class CaptureRecorder {
         if (!step.url) throw new Error(`Step ${this.stepCount} (goto) requires "url".`);
         await page.goto(step.url, { waitUntil: 'domcontentloaded', timeout: 30000 });
         await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+        if (this.autoRejectCookies) {
+          await rejectAllCookies(page);
+        }
         await ensureOverlayInjected(page, this.theme.highlightColor);
         if (this.liveTelop) {
           await showLiveTelop(page, badge, step.telop, step.subtext, this.theme);
