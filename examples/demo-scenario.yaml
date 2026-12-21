@@ -1,0 +1,22 @@
+title: "Webサービスの操作説明サンプル"
+description: "anti-browse-capture による自動操作＆テロップ付き解説動画のデモ"
+theme: "modern"
+viewport:
+  width: 1280
+  height: 720
+headless: false
+steps:
+  - action: goto
+    url: "https://example.com"
+    telop: "まずは対象のWebページを開きます"
+    subtext: "ブラウザが自動でURLへ移動します"
+    pauseAfterMs: 1500
+  - action: hover
+    selector: "a"
+    telop: "操作したいリンクやボタンにカーソルを合わせます"
+    subtext: "対象要素はハイライト枠とポインターで分かりやすく強調されます"
+    pauseAfterMs: 1600
+  - action: telop
+    telop: "このように操作とテロップが同期したMP4動画が一発で完成します！"
+    subtext: "録画後に Studio (npm run studio) でテロップデザインだけ変更して再書き出しも可能です"
+    ms: 2200

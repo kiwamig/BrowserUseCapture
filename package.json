@@ -1,0 +1,48 @@
+{
+  "name": "anti-browse-capture",
+  "version": "0.1.0",
+  "description": "AI-driven browser automation harness that captures step-by-step walkthroughs and renders tutorial MP4 videos with auto-synced telops (captions) and click highlights. Works as an Antigravity MCP server and standalone CLI.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "anti-browse-capture": "dist/cli.js",
+    "anti-browse-capture-mcp": "dist/mcp-server.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/cli.ts",
+    "mcp": "tsx src/mcp-server.ts",
+    "studio": "tsx src/cli.ts studio",
+    "test:smoke": "tsx test/smoke-test.ts"
+  },
+  "keywords": [
+    "antigravity",
+    "mcp",
+    "browser-use",
+    "playwright",
+    "screen-capture",
+    "tutorial-video",
+    "telop",
+    "ffmpeg",
+    "automation"
+  ],
+  "author": "kiwamig",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "commander": "^13.1.0",
+    "ffmpeg-static": "^5.2.0",
+    "playwright": "^1.52.0",
+    "yaml": "^2.7.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3"
+  }
+}
