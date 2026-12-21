@@ -30,7 +30,7 @@ interface AiDecision {
 }
 
 function buildSystemPrompt(language: string): string {
-  return `You are an expert tutorial video director controlling a web browser via anti-browse-capture.
+  return `You are an expert AI browser operator controlling a web browser via BrowserUseCapture.
 Your job is to complete the user's goal step-by-step while writing clear, friendly ${language} explanation telops (captions) for viewers watching a tutorial video.
 
 Respond ONLY with a valid JSON object matching this schema:

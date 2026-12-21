@@ -64,7 +64,7 @@ function buildStudioHtml(): string {
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>anti-browse-capture Studio — テロップデザイン &amp; AIブラウザ操作</title>
+<title>BrowserUseCapture Studio — テロップデザイン &amp; AIブラウザ操作</title>
 <style>
   :root {
     --bg: #0b1020;
@@ -324,8 +324,8 @@ function buildStudioHtml(): string {
 <body>
   <header>
     <div class="brand">
-      <span>🎬 anti-browse-capture Studio</span>
-      <span class="brand-badge">汎用ブラウザ操作動画ハーネス</span>
+      <span>🎬 BrowserUseCapture Studio</span>
+      <span class="brand-badge">Universal Browser Use Capture Harness</span>
     </div>
     <div class="tabs">
       <button class="tab-btn active" id="tabDesign">🎨 デザインプレビュー</button>
@@ -458,7 +458,7 @@ function buildStudioHtml(): string {
       <div class="panel">
         <h2>
           <span>デザインプレビュー (16:9 汎用Web画面イメージ)</span>
-          <span style="font-size:12px; color:#94a3b8; font-weight:500;">動画生成は Antigravity または「AIブラウザ操作」タブで行います</span>
+          <span style="font-size:12px; color:#94a3b8; font-weight:500;">動画生成は任意のAIエージェント（MCP / CLI）または「AIブラウザ操作」タブで行います</span>
         </h2>
         <div class="preview-box">
           <div class="mock-browser">
@@ -536,7 +536,7 @@ function buildStudioHtml(): string {
     <div class="panel">
       <h2>🤖 AIブラウザ自動操作ランナー（API / ローカルLLM連携）</h2>
       <div class="hint-box" style="margin-bottom:14px;">
-        Antigravity 上から直接チャット指示する代わりに、ブラウザのこのタブから <strong>Gemini API / OpenAI API / Ollama（ローカルLLM）</strong> と連携して任意のWebサイトを自動操作し、テロップ付きMP4を一発生成できます。
+        MCP対応のAIエージェント（Antigravity / Claude Code / Cursor / Windsurf / AutoGPT 等）から直接操作するほか、このタブから <strong>Gemini API / OpenAI API / Ollama（ローカルLLM）</strong> と連携して任意のWebサイトを自動操作・録画し、オプションでテロップ付きMP4を生成できます。
       </div>
 
       <div class="row" style="margin-bottom:12px;">
@@ -648,7 +648,7 @@ function buildStudioHtml(): string {
     const borderWidth = Number($('borderWidth').value);
     return {
       name: $('themeName').value.trim() || 'custom',
-      description: 'Created in anti-browse-capture Studio',
+      description: 'Created in BrowserUseCapture Studio',
       position: $('position').value,
       fontFamily: $('fontFamily').value.trim() || '"Yu Gothic UI", sans-serif',
       fontSizePx,

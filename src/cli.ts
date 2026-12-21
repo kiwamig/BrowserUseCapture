@@ -11,9 +11,9 @@ import { listThemes } from './themes.js';
 const program = new Command();
 
 program
-  .name('anti-browse-capture')
-  .description('AI-driven browser automation & tutorial video generator with auto-synced telops')
-  .version('0.1.0');
+  .name('browser-use-capture')
+  .description('Universal Browser Use capture harness for AI agents — record Full HD browser workflows and optionally render tutorial MP4 videos with telops & TTS')
+  .version('0.2.0');
 
 program
   .command('run <scenarioFile>')
@@ -22,6 +22,7 @@ program
   .option('-o, --output <file>', 'Output MP4 file path')
   .option('--output-dir <dir>', 'Output directory for session files')
   .option('--live-telop', 'Show live telop overlay inside the browser during recording')
+  .option('--no-telop', 'Output raw Browser Use capture MP4 without explanation telop overlays')
   .option('--headless', 'Run browser in headless mode')
   .option('--cdp <url>', 'Attach to an existing Chrome via CDP URL (e.g. http://127.0.0.1:9222)')
   .option('--tts', 'Enable optional Irodori-TTS voice narration')
@@ -40,6 +41,7 @@ program
         cdpUrl: opts.cdp,
         outputDir: opts.outputDir,
         outputPath: opts.output,
+        includeTelop: opts.telop !== false,
         tts: opts.tts
           ? {
               enabled: true,
@@ -213,7 +215,7 @@ program
       outputDir: opts.outputDir,
       themesDir: opts.themesDir,
     });
-    console.log(`🎨 anti-browse-capture Studio is running at: ${url}`);
+    console.log(`🎨 BrowserUseCapture Studio is running at: ${url}`);
     console.log(`   Open this URL in another browser tab to customize telop design & render MP4s.`);
     console.log(`   Press Ctrl+C to stop.`);
   });

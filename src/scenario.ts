@@ -34,6 +34,7 @@ export async function runScenario(
     cdpUrl?: string;
     outputDir?: string;
     outputPath?: string;
+    includeTelop?: boolean;
     tts?: TtsOptions;
     onStep?: (index: number, total: number, telop: string) => void;
   },
@@ -61,7 +62,7 @@ export async function runScenario(
   try {
     for (let i = 0; i < scenario.steps.length; i += 1) {
       const step = scenario.steps[i];
-      overrides?.onStep?.(i + 1, scenario.steps.length, step.telop);
+      overrides?.onStep?.(i + 1, scenario.steps.length, step.telop ?? step.action);
       await recorder.executeStep(step);
     }
   } finally {
@@ -78,6 +79,7 @@ export async function runScenario(
     rawVideoPath: recording.rawVideoPath,
     outputPath: explicitOut,
     theme,
+    includeTelop: overrides?.includeTelop ?? true,
     tts: overrides?.tts,
   });
 

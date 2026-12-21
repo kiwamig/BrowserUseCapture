@@ -126,7 +126,7 @@ export class CaptureRecorder {
     let clickPoint: { x: number; y: number } | undefined;
 
     await ensureOverlayInjected(page, this.theme.highlightColor);
-    if (this.liveTelop) {
+    if (this.liveTelop && step.telop) {
       await showLiveTelop(page, badge, step.telop, step.subtext, this.theme);
     }
 
@@ -143,7 +143,7 @@ export class CaptureRecorder {
           await rejectAllCookies(page);
         }
         await ensureOverlayInjected(page, this.theme.highlightColor);
-        if (this.liveTelop) {
+        if (this.liveTelop && step.telop) {
           await showLiveTelop(page, badge, step.telop, step.subtext, this.theme);
         }
         break;
@@ -164,7 +164,7 @@ export class CaptureRecorder {
         await locator.click({ timeout: 15000 });
         await page.waitForTimeout(250);
         await ensureOverlayInjected(page, this.theme.highlightColor).catch(() => {});
-        if (this.liveTelop) {
+        if (this.liveTelop && step.telop) {
           await showLiveTelop(page, badge, step.telop, step.subtext, this.theme).catch(() => {});
         }
         break;
@@ -249,7 +249,7 @@ export class CaptureRecorder {
     const entry: TimelineEntry = {
       index: this.stepCount,
       badge,
-      telop: step.telop,
+      telop: step.telop ?? '',
       subtext: step.subtext,
       action: step.action,
       startSec,

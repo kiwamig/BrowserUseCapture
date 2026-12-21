@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "anti-browse-capture": {
+    "browser-use-capture": {
       "command": "node",
-      "args": ["/ABS/PATH/TO/anti-browse-capture/dist/mcp-server.js"]
+      "args": ["/ABS/PATH/TO/BrowserUseCapture/dist/mcp-server.js"]
     }
   }
 }

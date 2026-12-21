@@ -55,8 +55,8 @@ export interface ScenarioStep {
   delayMs?: number;
   /** Clear existing input before typing (default: true) */
   clear?: boolean;
-  /** Main explanation telop text shown during this step */
-  telop: string;
+  /** Optional explanation telop text shown during this step (omit for raw capture mode) */
+  telop?: string;
   /** Optional small badge label (default: "STEP N") */
   badge?: string;
   /** Optional secondary caption line */
@@ -154,6 +154,8 @@ export interface RenderOptions {
   theme?: string;
   /** Keep title/telop overlay even if liveTelop was recorded */
   forceOverlay?: boolean;
+  /** Composite explanation telop overlays onto the output MP4 (default: true; set false for raw Browser Use capture) */
+  includeTelop?: boolean;
   /** Video CRF quality (lower = higher quality, default: 20) */
   crf?: number;
   /** FPS for output video (default: 30) */

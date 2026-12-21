@@ -1,21 +1,47 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import ffmpegStatic from 'ffmpeg-static';
 import { chromium } from 'playwright';
 import { resolveTheme } from './themes.js';
 import { synthesizeStepNarrations, type SynthesizedNarration } from './tts.js';
 import type { RenderOptions, TelopTheme, TimelineData, TimelineEntry, ViewportSize } from './types.js';
 
-function getFfmpegPath(): string {
+/**
+ * Resolves an external FFmpeg CLI binary installed on the user's machine.
+ * BrowserUseCapture intentionally invokes FFmpeg as an external tool rather than
+ * bundling GPL binaries in the repository.
+ */
+async function resolveFfmpegPath(): Promise<string> {
   if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
     return process.env.FFMPEG_PATH;
   }
-  const staticPath = ffmpegStatic as unknown as string | null;
-  if (staticPath && fs.existsSync(staticPath)) {
-    return staticPath;
+
+  // 1. Check system PATH ("ffmpeg")
+  const probe = spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+  if (probe.status === 0) {
+    return 'ffmpeg';
   }
-  return 'ffmpeg';
+
+  // 2. Check optional user-installed "ffmpeg-static" if present locally
+  try {
+    const modName = 'ffmpeg-static';
+    const mod = (await import(modName)) as { default?: string };
+    if (mod.default && fs.existsSync(mod.default)) {
+      return mod.default;
+    }
+  } catch {
+    // not installed; fall through
+  }
+
+  throw new Error(
+    [
+      'FFmpeg CLI was not found on your system.',
+      'Please install FFmpeg (external tool) or set FFMPEG_PATH:',
+      '  - Windows: winget install Gyan.FFmpeg',
+      '  - macOS:   brew install ffmpeg',
+      '  - Linux:   sudo apt install ffmpeg',
+    ].join('\n'),
+  );
 }
 
 function escapeHtml(text: string): string {
@@ -317,9 +343,9 @@ async function generateTelopOverlays(
   return overlays;
 }
 
-function runFfmpeg(args: string[]): Promise<void> {
+async function runFfmpeg(args: string[]): Promise<void> {
+  const bin = await resolveFfmpegPath();
   return new Promise((resolve, reject) => {
-    const bin = getFfmpegPath();
     const child = spawn(bin, args, { stdio: ['ignore', 'pipe', 'pipe'] });
     let stderr = '';
     child.stderr.on('data', (chunk: Buffer) => {
@@ -367,7 +393,8 @@ export async function renderVideo(
   const outputPath = options.outputPath ? path.resolve(options.outputPath) : defaultOut;
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
-  const skipTelopOverlay = timeline.liveTelop && !options.forceOverlay;
+  const includeTelop = options.includeTelop ?? true;
+  const skipTelopOverlay = !includeTelop || (timeline.liveTelop && !options.forceOverlay);
   const tempDir = path.join(sessionDir, `.render_tmp_${Date.now()}`);
   fs.mkdirSync(tempDir, { recursive: true });
 

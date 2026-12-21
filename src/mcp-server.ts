@@ -15,8 +15,8 @@ let activeRecorder: CaptureRecorder | null = null;
 let studioUrl: string | null = null;
 
 const server = new McpServer({
-  name: 'anti-browse-capture',
-  version: '0.1.0',
+  name: 'browser-use-capture',
+  version: '0.2.0',
 });
 
 server.tool(
@@ -95,7 +95,7 @@ server.tool(
   'Execute a single browser action with animated cursor/highlight and record its synchronized explanation telop.',
   {
     action: z.enum(['goto', 'click', 'type', 'press', 'scroll', 'hover', 'wait', 'telop']),
-    telop: z.string().describe('Main explanation caption shown during this step'),
+    telop: z.string().optional().describe('Optional explanation caption shown during this step (omit for raw capture mode)'),
     badge: z.string().optional().describe('Optional badge label (default: STEP N)'),
     subtext: z.string().optional().describe('Optional secondary caption line'),
     url: z.string().optional().describe('Target URL for goto'),
@@ -133,6 +133,7 @@ server.tool(
     theme: z.string().optional().describe('Override telop theme for rendering'),
     outputPath: z.string().optional().describe('Optional custom output MP4 file path'),
     crf: z.number().int().min(10).max(35).optional().default(20).describe('H.264 CRF quality (lower = higher quality)'),
+    includeTelop: z.boolean().optional().default(true).describe('Composite explanation telops onto the MP4 (false = raw Browser Use capture video)'),
     ttsEnabled: z.boolean().optional().default(false).describe('Enable optional Irodori-TTS narration voiceover'),
     voiceCaption: z.string().optional().describe('Voice description for Irodori-TTS'),
     styleCaption: z.string().optional().describe('Speaking style description for Irodori-TTS'),
@@ -153,6 +154,7 @@ server.tool(
       outputPath: args.outputPath,
       theme: args.theme,
       crf: args.crf,
+      includeTelop: args.includeTelop,
       tts: args.ttsEnabled
         ? {
             enabled: true,
@@ -367,6 +369,6 @@ async function main() {
 }
 
 main().catch((err) => {
-  console.error('[anti-browse-capture-mcp] Fatal error:', err);
+  console.error('[browser-use-capture-mcp] Fatal error:', err);
   process.exit(1);
 });

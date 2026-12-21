@@ -1,13 +1,21 @@
 {
-  "name": "anti-browse-capture",
-  "version": "0.1.0",
-  "description": "AI-driven browser automation harness that captures step-by-step walkthroughs and renders tutorial MP4 videos with auto-synced telops (captions) and click highlights. Works as an Antigravity MCP server and standalone CLI.",
+  "name": "browser-use-capture",
+  "version": "0.2.0",
+  "description": "Universal Browser Use capture harness for AI agents (MCP / CLI / SDK). Records Full HD browser automation sessions and optionally renders tutorial MP4 videos with auto-synced telops, click highlights, and optional Irodori-TTS narration.",
   "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "bin": {
-    "anti-browse-capture": "dist/cli.js",
-    "anti-browse-capture-mcp": "dist/mcp-server.js"
+    "browser-use-capture": "dist/cli.js",
+    "browser-use-capture-mcp": "dist/mcp-server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kiwamig/BrowserUseCapture.git"
+  },
+  "homepage": "https://github.com/kiwamig/BrowserUseCapture#readme",
+  "bugs": {
+    "url": "https://github.com/kiwamig/BrowserUseCapture/issues"
   },
   "scripts": {
     "build": "tsc",
@@ -17,11 +25,12 @@
     "test:smoke": "tsx test/smoke-test.ts"
   },
   "keywords": [
-    "antigravity",
-    "mcp",
     "browser-use",
+    "ai-agent",
+    "mcp",
     "playwright",
     "screen-capture",
+    "video-recording",
     "tutorial-video",
     "telop",
     "ffmpeg",
@@ -35,7 +44,6 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.12.1",
     "commander": "^13.1.0",
-    "ffmpeg-static": "^5.2.0",
     "playwright": "^1.52.0",
     "yaml": "^2.7.0",
     "zod": "^3.24.2"

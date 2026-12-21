@@ -1,5 +1,5 @@
 title: "Webサービスの操作説明サンプル"
-description: "anti-browse-capture による自動操作＆テロップ付き解説動画のデモ"
+description: "BrowserUseCapture によるフルHD自動操作＆オプション説明テロップ付き動画のデモ"
 theme: "modern"
 viewport:
   width: 1920
