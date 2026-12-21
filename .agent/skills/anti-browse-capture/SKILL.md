@@ -1,54 +1,66 @@
 ---
 name: anti-browse-capture
-description: Automatically operate a web browser step-by-step, capture the screen with animated click highlights, and render a tutorial MP4 video with synchronized Japanese/English explanation telops. Use when the user asks to record a browser walkthrough, create a how-to / tutorial video of a web service, or customize telop designs in Studio.
+description: Automatically operate any web browser workflow step-by-step, capture the screen with animated click highlights, and render a tutorial MP4 video with synchronized explanation telops (and optional Irodori-TTS narration). Includes interactive design confirmation and preview image generation.
 ---
 
 # anti-browse-capture Skill
 
-このスキルは、Webサービスの操作手順を自動でブラウザ操作＆画面録画し、説明テロップ付きの解説動画（MP4）を一発生成するためのガイドです。
+このスキルは、**あらゆるWebサービス・Webアプリのブラウザ操作**を自動で実行・録画し、説明テロップ（およびオプションの彩りTTSナレーション音声）付きの解説動画（MP4）を一発生成するためのガイドです。
 
 ## 0. 初回セットアップ確認
 
-初回のみ以下が済んでいるか確認し、未実行なら実行してください：
+未実行の場合は以下を実行してください：
 ```bash
 npm install
 npx playwright install chromium
 npm run build
 ```
 
-## 1. 動画作成の2つのルート
+## 1. Antigravity 上でのデザイン・設定ヒアリング手順（重要）
 
-### ルートA: MCPサーバーが接続されている場合（対話的・自律操作）
-`anti-browse-capture` MCPサーバーのツールを使って、画面を見ながら1ステップずつ操作・録画します：
-1. `start_capture` で録画開始（`title`, `theme`, 必要ならログイン済みChrome用の `cdpUrl` を指定）
-2. `perform_step` (`action: "goto"`, `url`, `telop`) で対象ページを開く
-3. `inspect_page` で現在の画面の操作可能な要素（セレクタ・テキスト）を確認
-4. `perform_step` (`click` / `type` / `press` / `scroll` / `wait` / `telop`) で1操作ずつ丁寧に説明テロップを付けながら実行
-5. 最後に完了確認の `telop` ステップを入れ、`finish_and_render` を呼んでMP4を一発生成し、出力された `.mp4` パスをユーザーに報告する
+ユーザーが「ブラウザ操作の動画を作って」「テロップデザインを決めたい」と依頼してきた場合、**いきなり録画せず、まず Studio の各設定項目を順番に質問（`ask_question` 等）して確認**してください（ユーザーが「おまかせ」「デフォルトで」と明言した場合は省略可）：
 
-### ルートB: MCP未登録・またはシナリオ一発実行したい場合（すぐ動く！）
-1. ユーザーの指示内容から操作手順を整理し、一時的なYAMLシナリオ（例: `examples/custom-task.yaml`）を作成する
-2. 以下のコマンドで録画〜テロップ合成MP4書き出しまで一発実行する：
-   ```bash
-   npm run dev -- run examples/custom-task.yaml --theme modern
-   ```
-3. 出力された `output/<timestamp>_.../output_modern.mp4` と `timeline.json` のパスをユーザーに報告する
+1. **ベーステーマ**: `modern`（標準グラスモーフィズム） / `youtube`（太字＋縁取り） / `minimal`（白ベース） / `dark`（ダークUI向け）
+2. **テロップ表示位置**: 下部（`bottom`） / 上部（`top`）
+3. **フォント**: ゴシック標準（Yu Gothic / Hiragino） / メイリオ / 明朝体 / UDゴシック / 等幅コード風 / 任意のカスタムフォント名
+4. **配色・縁取りの調整（任意）**: 背景色・文字色・バッジ色・クリックハイライト色・縁取りの有無
+5. **読み上げ音声（オプション：彩り TTS / Irodori-TTS）**: ナレーションを付けるか（付ける場合は声質・話し方のイメージ）
 
-## 2. テロップデザインをブラウザの別タブでカスタマイズしたい場合
+### プレビューPNG画像の自動生成と確認
+ヒアリング結果が決まったら、録画に入る前に必ず：
+1. カスタム設定がある場合は `save_custom_theme`（または `themes/<name>.json` 作成）で保存する
+2. `generate_telop_preview`（または `npm run dev -- preview --theme <name> --output ./output/telop_preview.png`）で **16:9 プレビューPNG画像** を生成し、ユーザーに確認してもらう
+3. OKが出たら実際のブラウザ自動操作＆動画生成へ進む
 
-ユーザーが「テロップのデザインを変えたい」「色やフォントを調整したい」と言ったら、**Telop Design Studio** を起動します：
+## 2. 動画生成の実行ルート
+
+### ルートA: MCPサーバー経由（推奨・対話的自律操作）
+1. `start_capture` で録画開始（ログインが必要なサービスは `cdpUrl: "http://127.0.0.1:9222"` を指定）
+2. `perform_step` (`goto`) で対象ページを開く
+3. `inspect_page` で操作可能な要素（セレクタ・テキスト）を取得
+4. `perform_step` (`click` / `type` / `press` / `scroll` / `hover` / `wait` / `telop`) で1操作ずつ説明テロップを付けながら実行
+5. `finish_and_render`（必要なら `ttsEnabled: true`, `voiceCaption`, `styleCaption` を指定）で MP4 を一発書き出し
+
+### ルートB: シナリオYAML / CLI 経由（MCP未接続時でも動作）
+```bash
+npm run dev -- run examples/demo-scenario.yaml --theme modern
+# 彩りTTSナレーション付きの場合（オプション）
+npm run dev -- run examples/demo-scenario.yaml --theme modern --tts
+```
+
+## 3. Studio UI（デザインプレビュー ＆ 別タブ AIブラウザ操作）
+
 ```bash
 npm run studio
 ```
-起動した URL（デフォルト `http://127.0.0.1:4173`）を案内すると、ブラウザの別タブで以下が行えます：
-- テロップの配色・文字サイズ・角丸・縁取り・配置（上部/下部）・ハイライト色のリアルタイムプレビュー＆調整
-- カスタムテーマの `themes/<name>.json` 保存・JSONダウンロード
-- 録画済みセッション（`output/*/timeline.json`）のテロップ文言編集＆その場でMP4再レンダリング
+- `http://127.0.0.1:4173/#design`: 汎用Web画面でのテロップデザインプレビュー・フォント指定・PNG生成・彩りTTSテスト試聴
+- `http://127.0.0.1:4173/#runner`: API（Gemini / OpenAI）またはローカルLLM（Ollama）連携によるブラウザ自動操作＆動画生成タブ
 
-## 3. ログインが必要なWebサービス（X, Notion, SaaS等）の場合
+## 4. オプション: 彩り TTS（Irodori-TTS）のローカル導入
 
-既存のログイン済みChromeをリモートデバッグ有効で起動し、`--cdp http://127.0.0.1:9222`（または `start_capture` の `cdpUrl`）を指定して接続します：
+音声読み上げを使いたい場合は、リポジトリ外（`.local/Irodori-TTS`）に [Aratako/Irodori-TTS](https://github.com/Aratako/Irodori-TTS) を導入します：
 ```bash
-# Windows例
-chrome.exe --remote-debugging-port=9222
+git clone https://github.com/Aratako/Irodori-TTS.git .local/Irodori-TTS
+cd .local/Irodori-TTS
+uv sync --extra cu128   # GPU(CUDA 12.8) / CPUのみの場合は --extra cpu
 ```

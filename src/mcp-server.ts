@@ -1,12 +1,15 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
+import path from 'node:path';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 import { CaptureRecorder } from './recorder.js';
-import { renderVideo } from './renderer.js';
+import { renderTelopPreviewImage, renderVideo } from './renderer.js';
 import { loadScenario, runScenario } from './scenario.js';
 import { startStudioServer } from './studio-server.js';
-import { listThemes } from './themes.js';
+import { BUILTIN_THEMES, listThemes } from './themes.js';
+import { getIrodoriStatus } from './tts.js';
 
 let activeRecorder: CaptureRecorder | null = null;
 let studioUrl: string | null = null;
@@ -130,6 +133,9 @@ server.tool(
     theme: z.string().optional().describe('Override telop theme for rendering'),
     outputPath: z.string().optional().describe('Optional custom output MP4 file path'),
     crf: z.number().int().min(10).max(35).optional().default(20).describe('H.264 CRF quality (lower = higher quality)'),
+    ttsEnabled: z.boolean().optional().default(false).describe('Enable optional Irodori-TTS narration voiceover'),
+    voiceCaption: z.string().optional().describe('Voice description for Irodori-TTS'),
+    styleCaption: z.string().optional().describe('Speaking style description for Irodori-TTS'),
   },
   async (args) => {
     if (!activeRecorder) {
@@ -145,6 +151,13 @@ server.tool(
       outputPath: args.outputPath,
       theme: args.theme,
       crf: args.crf,
+      tts: args.ttsEnabled
+        ? {
+            enabled: true,
+            voiceCaption: args.voiceCaption,
+            styleCaption: args.styleCaption,
+          }
+        : undefined,
     });
 
     return {
@@ -247,6 +260,78 @@ server.tool('list_themes', 'List all built-in telop themes and their description
     ],
   };
 });
+
+server.tool(
+  'generate_telop_preview',
+  'Generate a 16:9 PNG preview image of a telop design (built-in or custom) so the user can visually confirm before recording.',
+  {
+    theme: z.string().optional().default('modern').describe('Theme name or path to custom JSON'),
+    outputPath: z.string().optional().default('./output/telop_preview.png'),
+    title: z.string().optional().default('ブラウザ操作ガイド'),
+    telop: z.string().optional().default('対象のボタンをクリックして設定を保存します'),
+    subtext: z.string().optional().default('このように操作説明のテロップが画面上に表示されます'),
+  },
+  async (args) => {
+    const filePath = await renderTelopPreviewImage(args);
+    return {
+      content: [{ type: 'text', text: JSON.stringify({ status: 'ok', previewImagePath: filePath }, null, 2) }],
+    };
+  },
+);
+
+server.tool(
+  'save_custom_theme',
+  'Save a custom telop theme JSON (including fontFamily, colors, position, stroke, highlightColor) into themes/<name>.json.',
+  {
+    name: z.string().describe('Theme identifier name'),
+    baseTheme: z.enum(['modern', 'youtube', 'minimal', 'dark']).optional().default('modern'),
+    position: z.enum(['bottom', 'top']).optional(),
+    fontFamily: z.string().optional(),
+    fontSizePx: z.number().int().optional(),
+    backgroundColor: z.string().optional(),
+    textColor: z.string().optional(),
+    subtextColor: z.string().optional(),
+    textStroke: z.string().optional(),
+    badgeBgColor: z.string().optional(),
+    badgeTextColor: z.string().optional(),
+    highlightColor: z.string().optional(),
+    border: z.string().optional(),
+    borderRadiusPx: z.number().int().optional(),
+  },
+  async (args) => {
+    const base = BUILTIN_THEMES[args.baseTheme];
+    const safeName = args.name.replace(/[^a-zA-Z0-9_-]/g, '-') || 'custom';
+    const merged = {
+      ...base,
+      name: safeName,
+      description: `Custom theme (${safeName})`,
+      ...(args.position ? { position: args.position } : {}),
+      ...(args.fontFamily ? { fontFamily: args.fontFamily } : {}),
+      ...(args.fontSizePx ? { fontSizePx: args.fontSizePx, subtextFontSizePx: Math.max(13, Math.round(args.fontSizePx * 0.64)) } : {}),
+      ...(args.backgroundColor ? { backgroundColor: args.backgroundColor } : {}),
+      ...(args.textColor ? { textColor: args.textColor } : {}),
+      ...(args.subtextColor ? { subtextColor: args.subtextColor } : {}),
+      ...(args.textStroke !== undefined ? { textStroke: args.textStroke || undefined } : {}),
+      ...(args.badgeBgColor ? { badgeBgColor: args.badgeBgColor } : {}),
+      ...(args.badgeTextColor ? { badgeTextColor: args.badgeTextColor } : {}),
+      ...(args.highlightColor ? { highlightColor: args.highlightColor } : {}),
+      ...(args.border ? { border: args.border } : {}),
+      ...(args.borderRadiusPx !== undefined ? { borderRadiusPx: args.borderRadiusPx } : {}),
+    };
+    const themesDir = path.resolve('./themes');
+    fs.mkdirSync(themesDir, { recursive: true });
+    const themePath = path.join(themesDir, `${safeName}.json`);
+    fs.writeFileSync(themePath, JSON.stringify(merged, null, 2), 'utf-8');
+    return {
+      content: [
+        {
+          type: 'text',
+          text: JSON.stringify({ status: 'saved', name: safeName, path: themePath, irodoriTtsInstalled: getIrodoriStatus().installed }, null, 2),
+        },
+      ],
+    };
+  },
+);
 
 server.tool(
   'start_studio',

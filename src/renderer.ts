@@ -4,7 +4,8 @@ import path from 'node:path';
 import ffmpegStatic from 'ffmpeg-static';
 import { chromium } from 'playwright';
 import { resolveTheme } from './themes.js';
-import type { RenderOptions, TelopTheme, TimelineData, TimelineEntry } from './types.js';
+import { synthesizeStepNarrations, type SynthesizedNarration } from './tts.js';
+import type { RenderOptions, TelopTheme, TimelineData, TimelineEntry, ViewportSize } from './types.js';
 
 function getFfmpegPath(): string {
   if (process.env.FFMPEG_PATH && fs.existsSync(process.env.FFMPEG_PATH)) {
@@ -30,6 +31,7 @@ function buildTelopCardHtml(
   totalSteps: number,
   videoTitle: string,
   theme: TelopTheme,
+  withMockBackground = false,
 ): string {
   const strokeCss = theme.textStroke
     ? `-webkit-text-stroke: ${theme.textStroke}; paint-order: stroke fill;`
@@ -42,6 +44,32 @@ function buildTelopCardHtml(
 
   const progressPercent = Math.min(100, Math.round((entry.index / Math.max(1, totalSteps)) * 100));
 
+  const mockBgHtml = withMockBackground
+    ? `
+    <div class="mock-bg">
+      <div class="mock-topbar">
+        <span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span>
+        <span class="mock-url">https://app.example.com/workspace</span>
+      </div>
+      <div class="mock-content">
+        <div class="mock-sidebar">
+          <div class="mock-nav active">ダッシュボード</div>
+          <div class="mock-nav">プロジェクト設定</div>
+          <div class="mock-nav">メンバー管理</div>
+          <div class="mock-nav">連携・API</div>
+        </div>
+        <div class="mock-main">
+          <div class="mock-h">ワークスペース設定</div>
+          <div class="mock-input-label">表示名</div>
+          <div class="mock-input">新しいプロジェクト</div>
+          <div class="mock-btn-hl" style="outline: 3px solid ${theme.highlightColor}; box-shadow: 0 0 0 5px ${theme.highlightColor}44;">
+            設定を保存する
+          </div>
+        </div>
+      </div>
+    </div>`
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -51,10 +79,39 @@ function buildTelopCardHtml(
   html, body {
     width: 100%;
     height: 100%;
-    background: transparent;
+    background: ${withMockBackground ? '#e2e8f0' : 'transparent'};
     font-family: ${theme.fontFamily};
     overflow: hidden;
   }
+  .mock-bg {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+  }
+  .mock-topbar {
+    height: 44px;
+    background: #1e293b;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 18px;
+    color: #cbd5e1;
+    font-size: 13px;
+  }
+  .mock-dot { width: 11px; height: 11px; border-radius: 50%; background: #475569; }
+  .mock-url { margin-left: 12px; background: #0f172a; padding: 5px 14px; border-radius: 6px; color: #94a3b8; }
+  .mock-content { flex: 1; display: grid; grid-template-columns: 230px 1fr; }
+  .mock-sidebar { background: #ffffff; border-right: 1px solid #cbd5e1; padding: 24px 16px; display: flex; flex-direction: column; gap: 10px; }
+  .mock-nav { padding: 10px 14px; border-radius: 8px; font-size: 14px; color: #475569; font-weight: 600; }
+  .mock-nav.active { background: #eef2ff; color: #4f46e5; }
+  .mock-main { padding: 40px 56px; color: #0f172a; }
+  .mock-h { font-size: 24px; font-weight: 800; margin-bottom: 22px; }
+  .mock-input-label { font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 8px; }
+  .mock-input { width: 420px; background: #fff; border: 1.5px solid #cbd5e1; border-radius: 10px; padding: 12px 16px; font-size: 15px; color: #1e293b; }
+  .mock-btn-hl { display: inline-block; margin-top: 22px; background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 10px; font-size: 15px; font-weight: 700; }
+
   .canvas {
     position: relative;
     width: 100%;
@@ -65,10 +122,11 @@ function buildTelopCardHtml(
     ${paddingEdge}
     padding-left: 28px;
     padding-right: 28px;
+    z-index: 2;
   }
   .title-pill {
     position: absolute;
-    top: 20px;
+    top: ${withMockBackground ? '60px' : '20px'};
     right: 24px;
     background: ${theme.backgroundColor};
     border: ${theme.border};
@@ -141,6 +199,7 @@ function buildTelopCardHtml(
 </style>
 </head>
 <body>
+  ${mockBgHtml}
   <div class="canvas">
     <div class="title-pill">
       <span class="title-dot"></span>
@@ -158,6 +217,60 @@ function buildTelopCardHtml(
   </div>
 </body>
 </html>`;
+}
+
+export interface PreviewImageOptions {
+  theme?: string | TelopTheme;
+  outputPath: string;
+  title?: string;
+  badge?: string;
+  telop?: string;
+  subtext?: string;
+  viewport?: ViewportSize;
+}
+
+/**
+ * Generates a standalone 16:9 PNG preview image showing how the telop design looks
+ * over a generic web application screen. Useful for Antigravity design confirmation & Studio export.
+ */
+export async function renderTelopPreviewImage(options: PreviewImageOptions): Promise<string> {
+  const theme =
+    typeof options.theme === 'object' && options.theme !== null
+      ? options.theme
+      : resolveTheme(options.theme);
+  const viewport = options.viewport ?? { width: 1280, height: 720 };
+  const outputPath = path.resolve(options.outputPath);
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+
+  const sampleEntry: TimelineEntry = {
+    index: 2,
+    badge: options.badge ?? 'STEP 2',
+    telop: options.telop ?? '対象のボタンをクリックして設定を保存します',
+    subtext: options.subtext ?? 'このように操作説明のテロップが画面上に表示されます',
+    action: 'click',
+    startSec: 0,
+    endSec: 3,
+  };
+
+  const html = buildTelopCardHtml(
+    sampleEntry,
+    4,
+    options.title ?? 'ブラウザ操作ガイド',
+    theme,
+    true,
+  );
+
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 1 });
+    const page = await context.newPage();
+    await page.setContent(html, { waitUntil: 'load' });
+    await page.screenshot({ path: outputPath, type: 'png' });
+  } finally {
+    await browser.close();
+  }
+
+  return outputPath;
 }
 
 async function generateTelopOverlays(
@@ -178,7 +291,7 @@ async function generateTelopOverlays(
 
     for (const entry of timeline.entries) {
       if (!entry.telop?.trim()) continue;
-      const html = buildTelopCardHtml(entry, timeline.entries.length, timeline.title, theme);
+      const html = buildTelopCardHtml(entry, timeline.entries.length, timeline.title, theme, false);
       await page.setContent(html, { waitUntil: 'load' });
       const pngPath = path.join(tempDir, `telop_${String(entry.index).padStart(3, '0')}.png`);
       await page.screenshot({
@@ -229,7 +342,7 @@ function findRawVideo(sessionDir: string): string {
 
 export async function renderVideo(
   options: RenderOptions,
-): Promise<{ outputPath: string; durationSec: number; themeUsed: string }> {
+): Promise<{ outputPath: string; durationSec: number; themeUsed: string; hasAudio: boolean }> {
   const timelinePath = path.resolve(options.timelinePath);
   if (!fs.existsSync(timelinePath)) {
     throw new Error(`Timeline file not found: ${timelinePath}`);
@@ -250,58 +363,98 @@ export async function renderVideo(
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 
   const skipTelopOverlay = timeline.liveTelop && !options.forceOverlay;
-  if (skipTelopOverlay || timeline.entries.length === 0) {
-    await runFfmpeg([
-      '-y',
-      '-i',
-      rawVideoPath,
-      '-c:v',
-      'libx264',
-      '-pix_fmt',
-      'yuv420p',
-      '-preset',
-      'medium',
-      '-crf',
-      String(crf),
-      '-r',
-      String(fps),
-      '-movflags',
-      '+faststart',
-      outputPath,
-    ]);
-    return { outputPath, durationSec: timeline.durationSec, themeUsed: theme.name };
-  }
-
   const tempDir = path.join(sessionDir, `.render_tmp_${Date.now()}`);
   fs.mkdirSync(tempDir, { recursive: true });
 
   try {
-    const overlays = await generateTelopOverlays(timeline, theme, tempDir);
+    const overlays =
+      skipTelopOverlay || timeline.entries.length === 0
+        ? []
+        : await generateTelopOverlays(timeline, theme, tempDir);
+
+    let narrations: SynthesizedNarration[] = [];
+    if (options.tts?.enabled && timeline.entries.length > 0) {
+      narrations = await synthesizeStepNarrations(timeline.entries, tempDir, options.tts);
+    }
+
+    if (overlays.length === 0 && narrations.length === 0) {
+      await runFfmpeg([
+        '-y',
+        '-i',
+        rawVideoPath,
+        '-c:v',
+        'libx264',
+        '-pix_fmt',
+        'yuv420p',
+        '-preset',
+        'medium',
+        '-crf',
+        String(crf),
+        '-r',
+        String(fps),
+        '-movflags',
+        '+faststart',
+        outputPath,
+      ]);
+      return { outputPath, durationSec: timeline.durationSec, themeUsed: theme.name, hasAudio: false };
+    }
 
     const args: string[] = ['-y', '-i', rawVideoPath];
     for (const ov of overlays) {
       args.push('-i', ov.pngPath);
     }
+    const audioInputStartIdx = 1 + overlays.length;
+    for (const nar of narrations) {
+      args.push('-i', nar.wavPath);
+    }
 
     const filterLines: string[] = [];
-    let currentLabel = '[0:v]';
-    overlays.forEach((ov, idx) => {
-      const inputIdx = idx + 1;
-      const nextLabel = idx === overlays.length - 1 ? '[vout]' : `[v${idx}]`;
-      filterLines.push(
-        `${currentLabel}[${inputIdx}:v]overlay=0:0:enable='between(t,${ov.startSec.toFixed(3)},${ov.endSec.toFixed(3)})'${nextLabel}`,
-      );
-      currentLabel = nextLabel;
-    });
+
+    // Video overlay chain
+    let videoMap = '0:v';
+    if (overlays.length > 0) {
+      let currentLabel = '[0:v]';
+      overlays.forEach((ov, idx) => {
+        const inputIdx = idx + 1;
+        const nextLabel = idx === overlays.length - 1 ? '[vout]' : `[v${idx}]`;
+        filterLines.push(
+          `${currentLabel}[${inputIdx}:v]overlay=0:0:enable='between(t,${ov.startSec.toFixed(3)},${ov.endSec.toFixed(3)})'${nextLabel}`,
+        );
+        currentLabel = nextLabel;
+      });
+      videoMap = '[vout]';
+    }
+
+    // Audio narration delay & mix chain
+    let audioMap: string | null = null;
+    if (narrations.length > 0) {
+      const delayedLabels: string[] = [];
+      narrations.forEach((nar, idx) => {
+        const inputIdx = audioInputStartIdx + idx;
+        const delayMs = Math.max(0, Math.round(nar.startSec * 1000));
+        const label = `[a${idx}]`;
+        filterLines.push(`[${inputIdx}:a]adelay=${delayMs}|${delayMs}${label}`);
+        delayedLabels.push(label);
+      });
+      if (delayedLabels.length === 1) {
+        audioMap = delayedLabels[0];
+      } else {
+        filterLines.push(
+          `${delayedLabels.join('')}amix=inputs=${delayedLabels.length}:duration=longest:normalize=0[aout]`,
+        );
+        audioMap = '[aout]';
+      }
+    }
 
     const filterScriptPath = path.join(tempDir, 'filter_complex.txt');
     fs.writeFileSync(filterScriptPath, filterLines.join(';\n'), 'utf-8');
 
+    args.push('-filter_complex_script', filterScriptPath, '-map', videoMap);
+    if (audioMap) {
+      args.push('-map', audioMap, '-c:a', 'aac', '-b:a', '192k');
+    }
+
     args.push(
-      '-filter_complex_script',
-      filterScriptPath,
-      '-map',
-      '[vout]',
       '-c:v',
       'libx264',
       '-pix_fmt',
@@ -318,7 +471,12 @@ export async function renderVideo(
     );
 
     await runFfmpeg(args);
-    return { outputPath, durationSec: timeline.durationSec, themeUsed: theme.name };
+    return {
+      outputPath,
+      durationSec: timeline.durationSec,
+      themeUsed: theme.name,
+      hasAudio: narrations.length > 0,
+    };
   } finally {
     fs.rmSync(tempDir, { recursive: true, force: true });
   }

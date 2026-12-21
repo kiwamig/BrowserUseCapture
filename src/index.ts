@@ -6,3 +6,4 @@ export * from './renderer.js';
 export * from './scenario.js';
 export * from './ai-runner.js';
 export * from './studio-server.js';
+export * from './tts.js';

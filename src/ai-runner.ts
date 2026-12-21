@@ -1,6 +1,6 @@
 import { CaptureRecorder } from './recorder.js';
 import { renderVideo } from './renderer.js';
-import type { PageSnapshot, ScenarioStep } from './types.js';
+import type { PageSnapshot, ScenarioStep, TtsOptions } from './types.js';
 
 export type AiProvider = 'gemini' | 'openai' | 'ollama';
 
@@ -19,6 +19,7 @@ export interface AiRunOptions {
   outputDir?: string;
   maxSteps?: number;
   language?: string;
+  tts?: TtsOptions;
   onLog?: (message: string) => void;
 }
 
@@ -240,6 +241,7 @@ export async function runAiCapture(options: AiRunOptions): Promise<{
     timelinePath: recording.timelinePath,
     rawVideoPath: recording.rawVideoPath,
     theme: options.theme ?? 'modern',
+    tts: options.tts,
   });
 
   return {

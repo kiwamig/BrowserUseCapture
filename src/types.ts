@@ -122,6 +122,25 @@ export interface RecordingSessionResult {
   timeline: TimelineData;
 }
 
+export interface TtsOptions {
+  enabled: boolean;
+  provider?: 'irodori-local' | 'irodori-api';
+  /** Local path to Irodori-TTS repository (default: env IRODORI_TTS_DIR or ./.local/Irodori-TTS) */
+  irodoriDir?: string;
+  /** Hugging Face checkpoint id (default: Aratako/Irodori-TTS-v5-Small) */
+  checkpoint?: string;
+  /** Voice description caption (e.g. "明るく聞き取りやすい日本語の女性ナレーター") */
+  voiceCaption?: string;
+  /** Speaking style caption (e.g. "丁寧で分かりやすい解説口調") */
+  styleCaption?: string;
+  /** Optional reference WAV path for voice cloning */
+  refWav?: string;
+  /** Keep idle CUDA weights in system RAM (recommended for 8GB VRAM GPUs) */
+  lowVram?: boolean;
+  /** OpenAI-compatible Irodori-TTS-Server endpoint (for provider 'irodori-api') */
+  apiBaseUrl?: string;
+}
+
 export interface RenderOptions {
   timelinePath: string;
   rawVideoPath?: string;
@@ -133,6 +152,8 @@ export interface RenderOptions {
   crf?: number;
   /** FPS for output video (default: 30) */
   fps?: number;
+  /** Optional TTS narration settings (e.g. Irodori-TTS) */
+  tts?: TtsOptions;
 }
 
 export interface InteractiveElementInfo {

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { Command } from 'commander';
 import { runAiCapture, type AiProvider } from './ai-runner.js';
-import { renderVideo } from './renderer.js';
+import { renderTelopPreviewImage, renderVideo } from './renderer.js';
 import { loadScenario, runScenario } from './scenario.js';
 import { startStudioServer } from './studio-server.js';
 import { listThemes } from './themes.js';
@@ -24,6 +24,9 @@ program
   .option('--live-telop', 'Show live telop overlay inside the browser during recording')
   .option('--headless', 'Run browser in headless mode')
   .option('--cdp <url>', 'Attach to an existing Chrome via CDP URL (e.g. http://127.0.0.1:9222)')
+  .option('--tts', 'Enable optional Irodori-TTS voice narration')
+  .option('--voice-caption <text>', 'Voice caption for Irodori-TTS')
+  .option('--style-caption <text>', 'Style caption for Irodori-TTS')
   .action(async (scenarioFile: string, opts) => {
     try {
       const scenario = loadScenario(scenarioFile);
@@ -35,6 +38,13 @@ program
         cdpUrl: opts.cdp,
         outputDir: opts.outputDir,
         outputPath: opts.output,
+        tts: opts.tts
+          ? {
+              enabled: true,
+              voiceCaption: opts.voiceCaption,
+              styleCaption: opts.styleCaption,
+            }
+          : undefined,
         onStep: (idx, total, telop) => {
           console.log(`  [${idx}/${total}] ${telop}`);
         },
@@ -150,6 +160,30 @@ steps:
 `;
     fs.writeFileSync(target, sample, 'utf-8');
     console.log(`✨ Created starter scenario: ${target}`);
+  });
+
+program
+  .command('preview')
+  .description('Generate a 16:9 PNG preview image of a telop theme')
+  .option('-t, --theme <theme>', 'Telop theme (modern, youtube, minimal, dark, or JSON path)', 'modern')
+  .option('-o, --output <file>', 'Output PNG path', './output/telop_preview.png')
+  .option('--title <text>', 'Sample video title', 'ブラウザ操作ガイド')
+  .option('--telop <text>', 'Sample main telop text', '対象のボタンをクリックして設定を保存します')
+  .option('--subtext <text>', 'Sample subtext', 'このように操作説明のテロップが画面上に表示されます')
+  .action(async (opts) => {
+    try {
+      const outPath = await renderTelopPreviewImage({
+        theme: opts.theme,
+        outputPath: opts.output,
+        title: opts.title,
+        telop: opts.telop,
+        subtext: opts.subtext,
+      });
+      console.log(`🖼️ Preview image generated: ${outPath}`);
+    } catch (err) {
+      console.error('❌ Error:', (err as Error).message);
+      process.exit(1);
+    }
   });
 
 program

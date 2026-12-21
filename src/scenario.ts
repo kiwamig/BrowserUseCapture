@@ -3,7 +3,7 @@ import path from 'node:path';
 import YAML from 'yaml';
 import { CaptureRecorder } from './recorder.js';
 import { renderVideo } from './renderer.js';
-import type { RecordingSessionResult, Scenario } from './types.js';
+import type { RecordingSessionResult, Scenario, TtsOptions } from './types.js';
 
 export function loadScenario(filePath: string): Scenario {
   const absPath = path.resolve(filePath);
@@ -34,6 +34,7 @@ export async function runScenario(
     cdpUrl?: string;
     outputDir?: string;
     outputPath?: string;
+    tts?: TtsOptions;
     onStep?: (index: number, total: number, telop: string) => void;
   },
 ): Promise<RunScenarioResult> {
@@ -76,6 +77,7 @@ export async function runScenario(
     rawVideoPath: recording.rawVideoPath,
     outputPath: explicitOut,
     theme,
+    tts: overrides?.tts,
   });
 
   return {
