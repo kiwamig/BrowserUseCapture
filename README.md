@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/f3c9fad8-ec27-47c7-a393-ac89423c8389
+
 # BrowserUseCapture
 
 **あらゆるAIエージェント作業環境（MCP / CLI / SDK）で使える、汎用 Browser Use キャプチャハーネス。**
