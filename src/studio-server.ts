@@ -511,8 +511,19 @@ function buildStudioHtml(): string {
             <input type="text" id="styleCaption" value="${DEFAULT_STYLE_CAPTION}" />
           </label>
         </div>
+        <div class="row" style="margin-top:10px;">
+          <label class="field">
+            固定シード値 (声の一貫性用)
+            <input type="number" id="ttsSeed" value="42" />
+          </label>
+          <label class="field">
+            固定話者リファレンス WAV（任意・空欄時は自動で最初のステップに話者ロック）
+            <input type="text" id="ttsRefWav" placeholder="例: output/tts_sample.wav" />
+          </label>
+        </div>
         <div class="btn-row" style="margin-top:10px;">
           <button class="btn secondary" id="btnTestTts">テスト音声を生成して試聴</button>
+          <button class="btn secondary" id="btnLockSampleVoice">このテスト音声を固定話者にセット</button>
           <span class="status" id="ttsStatus"></span>
         </div>
         <audio id="ttsAudio" controls class="hidden" style="width:100%; margin-top:10px;"></audio>
@@ -849,10 +860,12 @@ function buildStudioHtml(): string {
           text: 'こんにちは。操作説明のナレーション音声テストです。',
           voiceCaption: $('voiceCaption').value,
           styleCaption: $('styleCaption').value,
+          seed: Number($('ttsSeed').value) || 42,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'TTS failed');
+      window.__lastTtsSamplePath = data.path;
       const audio = $('ttsAudio');
       audio.src = \`/api/tts/sample/latest?t=\${Date.now()}\`;
       audio.classList.remove('hidden');
@@ -863,6 +876,15 @@ function buildStudioHtml(): string {
     } finally {
       btn.disabled = false;
     }
+  });
+
+  $('btnLockSampleVoice').addEventListener('click', () => {
+    if (!window.__lastTtsSamplePath) {
+      $('ttsStatus').textContent = '先に「テスト音声を生成して試聴」を実行してください';
+      return;
+    }
+    $('ttsRefWav').value = window.__lastTtsSamplePath;
+    $('ttsStatus').textContent = \`🔒 固定話者として設定しました: \${window.__lastTtsSamplePath}\`;
   });
 
   $('btnStartAi').addEventListener('click', async () => {
@@ -897,6 +919,9 @@ function buildStudioHtml(): string {
                 enabled: true,
                 voiceCaption: $('voiceCaption').value,
                 styleCaption: $('styleCaption').value,
+                refWav: $('ttsRefWav').value.trim() || undefined,
+                seed: Number($('ttsSeed').value) || 42,
+                lockSpeaker: true,
               }
             : undefined,
         }),
@@ -1004,7 +1029,7 @@ export function startStudioServer(options: StudioServerOptions = {}): Promise<{ 
       }
 
       if (req.method === 'POST' && pathname === '/api/tts/sample') {
-        const body = await readJsonBody<{ text?: string; voiceCaption?: string; styleCaption?: string }>(req);
+        const body = await readJsonBody<{ text?: string; voiceCaption?: string; styleCaption?: string; seed?: number }>(req);
         latestTtsWav = await synthesizeSingleSample(
           body.text || 'こんにちは。操作説明のナレーション音声テストです。',
           path.join(outputDir, 'tts_sample.wav'),
@@ -1012,6 +1037,8 @@ export function startStudioServer(options: StudioServerOptions = {}): Promise<{ 
             enabled: true,
             voiceCaption: body.voiceCaption,
             styleCaption: body.styleCaption,
+            seed: body.seed ?? 42,
+            lockSpeaker: true,
           },
         );
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -1041,7 +1068,7 @@ export function startStudioServer(options: StudioServerOptions = {}): Promise<{ 
           theme?: string;
           cdpUrl?: string;
           headless?: boolean;
-          tts?: { enabled: boolean; voiceCaption?: string; styleCaption?: string };
+          tts?: { enabled: boolean; voiceCaption?: string; styleCaption?: string; refWav?: string; seed?: number; lockSpeaker?: boolean };
         }>(req);
 
         const jobId = `job_${Date.now()}`;

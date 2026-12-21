@@ -65,10 +65,25 @@ key = RuntimeKey(
 )
 runtime = InferenceRuntime.from_key(key)
 
-for item in cfg["items"]:
-    req_kwargs = {"text": item["text"]}
-    if cfg.get("refWav"):
-        req_kwargs["ref_wav"] = cfg["refWav"]
+base_seed = int(cfg.get("seed", 42))
+lock_speaker = bool(cfg.get("lockSpeaker", True))
+locked_ref_wav = cfg.get("refWav") or None
+items = list(cfg["items"])
+
+# Pick the longest text step as the anchor speaker when auto-locking from voiceCaption
+order = list(range(len(items)))
+if lock_speaker and not locked_ref_wav and len(items) > 1:
+    anchor_pos = max(range(len(items)), key=lambda idx: len(items[idx]["text"]))
+    order = [anchor_pos] + [idx for idx in range(len(items)) if idx != anchor_pos]
+
+for idx in order:
+    item = items[idx]
+    req_kwargs = {
+        "text": item["text"],
+        "seed": base_seed,
+    }
+    if locked_ref_wav:
+        req_kwargs["ref_wav"] = locked_ref_wav
     elif cfg.get("voiceCaption"):
         req_kwargs["voice_caption"] = cfg["voiceCaption"]
     if cfg.get("styleCaption"):
@@ -78,6 +93,8 @@ for item in cfg["items"]:
     result = runtime.synthesize(req)
     audio = result.audios[0]
     save_wav(item["outputWav"], audio, result.sample_rate)
+    if lock_speaker and not locked_ref_wav:
+        locked_ref_wav = item["outputWav"]
     print(f"SYNTH_OK:{item['index']}:{item['outputWav']}", flush=True)
 `;
 
@@ -180,6 +197,8 @@ export async function synthesizeStepNarrations(
         voiceCaption: options.voiceCaption ?? DEFAULT_VOICE_CAPTION,
         styleCaption: options.styleCaption ?? DEFAULT_STYLE_CAPTION,
         refWav: options.refWav,
+        seed: options.seed ?? 42,
+        lockSpeaker: options.lockSpeaker ?? true,
         lowVram: options.lowVram ?? true,
         items,
       },

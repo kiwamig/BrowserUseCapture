@@ -27,6 +27,8 @@ program
   .option('--tts', 'Enable optional Irodori-TTS voice narration')
   .option('--voice-caption <text>', 'Voice caption for Irodori-TTS')
   .option('--style-caption <text>', 'Style caption for Irodori-TTS')
+  .option('--ref-wav <path>', 'Reference WAV path for consistent speaker cloning in Irodori-TTS')
+  .option('--tts-seed <number>', 'Fixed random seed for Irodori-TTS (default: 42)', '42')
   .action(async (scenarioFile: string, opts) => {
     try {
       const scenario = loadScenario(scenarioFile);
@@ -43,6 +45,9 @@ program
               enabled: true,
               voiceCaption: opts.voiceCaption,
               styleCaption: opts.styleCaption,
+              refWav: opts.refWav,
+              seed: Number(opts.ttsSeed),
+              lockSpeaker: true,
             }
           : undefined,
         onStep: (idx, total, telop) => {
@@ -155,8 +160,8 @@ program
     const sample = `title: "Webサービスの操作説明デモ"
 theme: "modern"
 viewport:
-  width: 1280
-  height: 720
+  width: 1920
+  height: 1080
 headless: false
 steps:
   - action: goto

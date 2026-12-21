@@ -26,8 +26,8 @@ server.tool(
     title: z.string().describe('Title of the tutorial video (also shown in the corner pill)'),
     description: z.string().optional().describe('Optional short description'),
     theme: z.string().optional().default('modern').describe('Telop theme: modern, youtube, minimal, dark, or path to JSON'),
-    width: z.number().int().positive().optional().default(1280).describe('Viewport width in pixels'),
-    height: z.number().int().positive().optional().default(720).describe('Viewport height in pixels'),
+    width: z.number().int().positive().optional().default(1920).describe('Viewport width in pixels (default: 1920 Full HD)'),
+    height: z.number().int().positive().optional().default(1080).describe('Viewport height in pixels (default: 1080 Full HD)'),
     liveTelop: z.boolean().optional().default(false).describe('Show live telop overlay inside the browser during recording'),
     cdpUrl: z.string().optional().describe('Optional CDP URL (e.g. http://127.0.0.1:9222) to attach to an existing logged-in Chrome'),
     headless: z.boolean().optional().default(false).describe('Run browser headlessly'),
@@ -136,6 +136,8 @@ server.tool(
     ttsEnabled: z.boolean().optional().default(false).describe('Enable optional Irodori-TTS narration voiceover'),
     voiceCaption: z.string().optional().describe('Voice description for Irodori-TTS'),
     styleCaption: z.string().optional().describe('Speaking style description for Irodori-TTS'),
+    refWav: z.string().optional().describe('Optional reference WAV path for consistent speaker cloning'),
+    ttsSeed: z.number().int().optional().default(42).describe('Fixed random seed for consistent voice generation'),
   },
   async (args) => {
     if (!activeRecorder) {
@@ -156,6 +158,9 @@ server.tool(
             enabled: true,
             voiceCaption: args.voiceCaption,
             styleCaption: args.styleCaption,
+            refWav: args.refWav,
+            seed: args.ttsSeed,
+            lockSpeaker: true,
           }
         : undefined,
     });

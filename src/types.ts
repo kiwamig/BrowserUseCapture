@@ -135,6 +135,10 @@ export interface TtsOptions {
   styleCaption?: string;
   /** Optional reference WAV path for voice cloning */
   refWav?: string;
+  /** Random seed for reproducible voice generation (default: 42) */
+  seed?: number;
+  /** Lock speaker identity across all steps by reusing the first generated anchor audio as ref_wav (default: true) */
+  lockSpeaker?: boolean;
   /** Keep idle CUDA weights in system RAM (recommended for 8GB VRAM GPUs) */
   lowVram?: boolean;
   /** OpenAI-compatible Irodori-TTS-Server endpoint (for provider 'irodori-api') */

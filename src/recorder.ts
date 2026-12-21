@@ -48,7 +48,7 @@ export class CaptureRecorder {
   constructor(options: RecorderOptions) {
     this.title = options.title;
     this.description = options.description;
-    this.viewport = options.viewport ?? { width: 1280, height: 720 };
+    this.viewport = options.viewport ?? { width: 1920, height: 1080 };
     this.theme = resolveTheme(options.theme);
     this.liveTelop = options.liveTelop ?? false;
     this.cdpUrl = options.cdpUrl;
@@ -79,6 +79,7 @@ export class CaptureRecorder {
     } else {
       this.browser = await chromium.launch({
         headless: this.headless,
+        args: ['--start-maximized', `--window-size=${this.viewport.width},${this.viewport.height}`],
       });
       this.context = await this.browser.newContext({
         viewport: this.viewport,

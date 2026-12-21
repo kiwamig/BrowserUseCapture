@@ -2,8 +2,8 @@ title: "Webサービスの操作説明サンプル"
 description: "anti-browse-capture による自動操作＆テロップ付き解説動画のデモ"
 theme: "modern"
 viewport:
-  width: 1280
-  height: 720
+  width: 1920
+  height: 1080
 headless: false
 steps:
   - action: goto

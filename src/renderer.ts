@@ -238,7 +238,7 @@ export async function renderTelopPreviewImage(options: PreviewImageOptions): Pro
     typeof options.theme === 'object' && options.theme !== null
       ? options.theme
       : resolveTheme(options.theme);
-  const viewport = options.viewport ?? { width: 1280, height: 720 };
+  const viewport = options.viewport ?? { width: 1920, height: 1080 };
   const outputPath = path.resolve(options.outputPath);
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
 

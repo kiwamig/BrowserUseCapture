@@ -66,7 +66,7 @@ async function main() {
         theme: 'modern',
         headless: true,
         outputDir: './output',
-        viewport: { width: 1280, height: 720 },
+        viewport: { width: 1920, height: 1080 },
         steps: [
           {
             action: 'goto',
