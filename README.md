@@ -1,6 +1,6 @@
 
 
-https://github.com/user-attachments/assets/f3c9fad8-ec27-47c7-a393-ac89423c8389
+
 
 # BrowserUseCapture
 
@@ -14,9 +14,9 @@ AIエージェント（Antigravity / Claude Code / Claude Desktop / Cursor / Win
 
 `BrowserUseCapture` を使って、実際のブラウザ操作の自動キャプチャから説明テロップ・ハイライト・ナレーション音声合成までを一気通貫で生成したサンプルです（約55秒 / フルHD 1920×1080）：
 
-<video src="https://github.com/kiwamig/BrowserUseCapture/raw/main/assets/chatgpt_getting_started_v3.mp4" controls width="100%"></video>
+https://github.com/user-attachments/assets/f3c9fad8-ec27-47c7-a393-ac89423c8389
 
-- 直接再生 / ダウンロード: [assets/chatgpt_getting_started_v3.mp4](./assets/chatgpt_getting_started_v3.mp4)
+<video src="https://github.com/kiwamig/BrowserUseCapture/raw/main/assets/chatgpt_getting_started_v3.mp4" controls width="100%"></video>
 
 ---
 
