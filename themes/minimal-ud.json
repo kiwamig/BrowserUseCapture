@@ -1,0 +1,21 @@
+{
+  "name": "minimal-ud",
+  "description": "明るい白ベース＋UDゴシックの視認性重視テーマ",
+  "position": "bottom",
+  "fontFamily": "\"BIZ UDPGothic\", \"BIZ UDGothic\", \"Hiragino Sans\", \"Yu Gothic UI\", \"Meiryo\", sans-serif",
+  "fontSizePx": 36,
+  "subtextFontSizePx": 22,
+  "textColor": "#0F172A",
+  "subtextColor": "#475569",
+  "backgroundColor": "rgba(255, 255, 255, 0.94)",
+  "border": "1.5px solid rgba(15, 23, 42, 0.14)",
+  "borderRadiusPx": 14,
+  "boxShadow": "0 10px 28px rgba(15, 23, 42, 0.18)",
+  "backdropFilter": "blur(10px)",
+  "badgeBgColor": "#0EA5E9",
+  "badgeTextColor": "#FFFFFF",
+  "highlightColor": "#0EA5E9",
+  "padding": "16px 26px",
+  "maxWidthPercent": 84,
+  "marginEdgePx": 32
+}

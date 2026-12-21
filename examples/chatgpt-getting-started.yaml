@@ -1,0 +1,71 @@
+title: "ChatGPTの始め方ガイド"
+description: "OpenAI公式サイトからChatGPTへアクセスし、無料アカウント登録画面の確認から実際に質問を送るまでの入門手順"
+theme: "minimal-ud"
+viewport:
+  width: 1920
+  height: 1080
+headless: false
+steps:
+  - action: goto
+    url: "https://openai.com/ja-JP/"
+    telop: "まずはOpenAIの公式サイトを開きます"
+    subtext: "ブラウザで openai.com にアクセスします"
+    pauseBeforeMs: 500
+    pauseAfterMs: 3800
+
+  - action: hover
+    text: "ChatGPT を試す"
+    telop: "ページ内の「ChatGPT を試す」を見つけます"
+    subtext: "ここから ChatGPT の画面へすぐ移動できます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4000
+
+  - action: goto
+    url: "https://chatgpt.com/"
+    telop: "ChatGPT のトップ画面が開きました"
+    subtext: "URL の chatgpt.com に直接アクセスしても開けます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4200
+
+  - action: hover
+    text: "無料で新規登録"
+    telop: "履歴を残したい場合は「無料で新規登録」を選びます"
+    subtext: "アカウントを作ると会話の保存や画像作成などが使えます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4500
+
+  - action: click
+    text: "無料で新規登録"
+    telop: "アカウント作成画面が開きます"
+    subtext: "メールアドレスや Google アカウントなどで簡単に登録できます"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4800
+
+  - action: goto
+    url: "https://chatgpt.com/"
+    telop: "実は登録なしでもすぐにチャットを試せます"
+    subtext: "トップ画面に戻って実際に質問を送ってみましょう"
+    pauseBeforeMs: 400
+    pauseAfterMs: 4200
+
+  - action: type
+    selector: 'textarea[placeholder="ChatGPT に聞く"]'
+    text: "ChatGPTでできることを3つ、初心者向けに短く教えてください。"
+    telop: "メッセージ欄に聞きたいことを入力します"
+    subtext: "普段の話し言葉でそのまま質問して大丈夫です"
+    pauseBeforeMs: 400
+    pauseAfterMs: 3800
+
+  - action: press
+    key: "Enter"
+    telop: "Enterキーを押して質問を送信します"
+    subtext: "AI が自動で考えてすぐに回答を作ってくれます"
+    pauseBeforeMs: 300
+    pauseAfterMs: 6500
+
+  - action: telop
+    telop: "これで ChatGPT の始め方はバッチリです！"
+    subtext: "まずは気軽に質問して、気に入ったら無料アカウント登録を試してみてください"
+    ms: 4200
+    pauseBeforeMs: 300
+    pauseAfterMs: 1500
